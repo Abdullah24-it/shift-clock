@@ -131,19 +131,22 @@ class _Key extends StatelessWidget {
 }
 
 /// Shows how many digits were typed, without showing the digits.
+/// One circle per digit. Codes are 4 to 6 digits, so it starts with 4 empty
+/// circles and adds one for each digit beyond that.
 class CodeDots extends StatelessWidget {
-  const CodeDots({super.key, required this.length, this.maxLength = 6});
+  const CodeDots({super.key, required this.length, this.minLength = 4});
 
   final int length;
-  final int maxLength;
+  final int minLength;
 
   @override
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
+    final count = length < minLength ? minLength : length;
     return Row(
       mainAxisSize: MainAxisSize.min,
       children: [
-        for (var i = 0; i < maxLength; i++)
+        for (var i = 0; i < count; i++)
           Container(
             margin: const EdgeInsets.symmetric(horizontal: 8),
             width: 24,
