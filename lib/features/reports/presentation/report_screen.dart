@@ -78,14 +78,18 @@ class _ReportScreenState extends ConsumerState<ReportScreen> {
       switch (format) {
         case ExportFormat.xlsx:
           await FileSharer.shareBytes(
+            context,
             XlsxExporter.build(r, text),
             fileName: '$base.xlsx',
             mimeType: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
             subject: '${r.restaurantName} ${text.month(r)}',
           );
         case ExportFormat.pdf:
+          final pdf = await PdfExporter.build(r, text);
+          if (!mounted) return;
           await FileSharer.shareBytes(
-            await PdfExporter.build(r, text),
+            context,
+            pdf,
             fileName: '$base.pdf',
             mimeType: 'application/pdf',
             subject: '${r.restaurantName} ${text.month(r)}',

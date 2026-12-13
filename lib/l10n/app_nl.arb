@@ -201,5 +201,7 @@
   "restoreInvalid": "Dit bestand is geen Toko Frederik-back-up.",
   "restoreReadyTitle": "Terugzetten klaar",
   "restoreReadyBody": "De app sluit nu. Open hem opnieuw om de teruggezette gegevens te gebruiken.",
-  "restoreCloseApp": "App sluiten"
+  "restoreCloseApp": "App sluiten",
+  "restoreReadyBodyIos": "Sluit de app helemaal af (veeg hem weg in de appkiezer) en open hem opnieuw om de teruggezette gegevens te gebruiken.",
+  "restoreReadyOk": "OK"
 }

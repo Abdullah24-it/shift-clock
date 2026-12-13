@@ -217,5 +217,7 @@
   "restoreInvalid": "This file is not a Toko Frederik backup.",
   "restoreReadyTitle": "Restore ready",
   "restoreReadyBody": "The app now closes. Open it again to use the restored data.",
-  "restoreCloseApp": "Close app"
+  "restoreCloseApp": "Close app",
+  "restoreReadyBodyIos": "Close the app completely (swipe it away in the app switcher) and open it again to use the restored data.",
+  "restoreReadyOk": "OK"
 }

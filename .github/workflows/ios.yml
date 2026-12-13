@@ -1,0 +1,40 @@
+# Builds the iPad/iPhone app on a macOS runner to prove it compiles.
+#
+# The build is NOT signed: installing on an iPad needs an Apple Developer
+# account (signing certificate + provisioning profile, then TestFlight or
+# Ad Hoc). See README "iPad".
+#
+# macOS minutes count 10x against the free quota of a private repository,
+# so this runs only for staging/production and when started by hand.
+name: iOS build
+
+on:
+  push:
+    branches: [staging, production]
+  workflow_dispatch:
+
+concurrency:
+  group: ios-${{ github.ref_name }}
+  cancel-in-progress: true
+
+jobs:
+  ios:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: 3.47.5
+          channel: stable
+          cache: true
+
+      - run: flutter pub get
+
+      - name: Build iOS app (unsigned)
+        run: |
+          APP_ENV=production
+          [ "${{ github.ref_name }}" = "staging" ] && APP_ENV=staging
+          flutter build ios --release --no-codesign \
+            --build-number "${{ github.run_number }}" \
+            --dart-define=APP_ENV=$APP_ENV

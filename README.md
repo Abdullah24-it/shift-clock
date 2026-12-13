@@ -1,6 +1,6 @@
 # Toko Frederik Clock
 
-Offline attendance / time-tracking app for one Android tablet that stays in the restaurant.
+Offline attendance / time-tracking app for one tablet (iPad or Android) that stays in the restaurant.
 Workers clock in/out and start/end breaks with a personal code; the owner manages workers,
 fixes mistakes and exports monthly paid hours for the accountant.
 
@@ -107,10 +107,30 @@ Only use this on a test install.
   (`toko_frederik_backup_YYYY-MM-DD_HHMM.sqlite`) and opens the share sheet: save it to Google
   Drive or email it to yourself.
 - **Restore** (e.g. after a tablet reset): install the app, Instellingen → **Back-up terugzetten**
-  → pick the backup file → confirm. The app closes; open it again and the data is back.
+  → pick the backup file → confirm. The app closes (on iPad: swipe it away in the app switcher
+  yourself); open it again and the data is back.
   The old database is kept on the tablet as `toko_frederik.sqlite.before-restore`.
 
+## iPad
+The same code runs on iPad (iOS 15+). Building for iOS needs macOS with Xcode, so on Windows
+the iPad app is built on GitHub: `ios.yml` builds it (unsigned) on every push to `staging` and
+`production`, or by hand via Actions → *iOS build* → *Run workflow*. That proves it compiles.
+
+To **install** it on the iPad you need an **Apple Developer Program** account (paid, yearly).
+With it the build can be signed and sent to the iPad through **TestFlight** (easiest) or as an
+Ad Hoc build for that one iPad. Without it the only option is a Mac with Xcode and a free Apple
+ID, and that install stops working after 7 days.
+
+On iPad, exports and backups open the iOS share sheet (Files, Mail, WhatsApp, Drive, ...), and a
+restore asks you to close the app yourself, because iOS apps cannot close themselves.
+
 ## Kiosk tips
+**iPad:** turn on **Guided Access** (Settings → Accessibility → Guided Access, set a passcode).
+Open Toko Frederik and triple-click the side/home button → Start. Workers can't leave the app;
+triple-click + passcode ends it. Also set Display & Brightness → Auto-Lock → Never, keep the iPad
+on its charger, and leave Date & Time on automatic.
+
+**Android:**
 - The screen stays on while the app is open (wakelock) and Android's status/navigation bars are
   hidden (immersive; swipe from the edge to show them briefly).
 - **Screen pinning** stops workers from leaving the app: Android Settings → Security →

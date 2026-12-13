@@ -628,4 +628,11 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get restoreCloseApp => 'App sluiten';
+
+  @override
+  String get restoreReadyBodyIos =>
+      'Sluit de app helemaal af (veeg hem weg in de appkiezer) en open hem opnieuw om de teruggezette gegevens te gebruiken.';
+
+  @override
+  String get restoreReadyOk => 'OK';
 }

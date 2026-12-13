@@ -625,4 +625,11 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get restoreCloseApp => 'Close app';
+
+  @override
+  String get restoreReadyBodyIos =>
+      'Close the app completely (swipe it away in the app switcher) and open it again to use the restored data.';
+
+  @override
+  String get restoreReadyOk => 'OK';
 }

@@ -1225,6 +1225,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Close app'**
   String get restoreCloseApp;
+
+  /// No description provided for @restoreReadyBodyIos.
+  ///
+  /// In en, this message translates to:
+  /// **'Close the app completely (swipe it away in the app switcher) and open it again to use the restored data.'**
+  String get restoreReadyBodyIos;
+
+  /// No description provided for @restoreReadyOk.
+  ///
+  /// In en, this message translates to:
+  /// **'OK'**
+  String get restoreReadyOk;
 }
 
 class _AppLocalizationsDelegate

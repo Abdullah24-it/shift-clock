@@ -32,7 +32,9 @@ Future<void> makeBackup(BuildContext context, WidgetRef ref) async {
     final dir = await getTemporaryDirectory();
     final file = await BackupService(ref.read(databaseProvider))
         .writeBackup(File(p.join(dir.path, name)));
+    if (!context.mounted) return;
     final result = await FileSharer.shareFile(
+      context,
       file,
       mimeType: 'application/octet-stream',
       subject: name,
@@ -46,8 +48,8 @@ Future<void> makeBackup(BuildContext context, WidgetRef ref) async {
   }
 }
 
-/// Picks a backup file, checks it and stages it. The app then closes and
-/// uses the restored data the next time it is opened.
+/// Picks a backup file, checks it and stages it. The app then closes (on
+/// iOS: the owner closes it) and uses the restored data on the next start.
 Future<void> restoreBackup(BuildContext context) async {
   final l = AppLocalizations.of(context);
   final messenger = ScaffoldMessenger.of(context);
@@ -86,11 +88,14 @@ Future<void> restoreBackup(BuildContext context) async {
     barrierDismissible: false,
     builder: (c) => AlertDialog(
       title: Text(l.restoreReadyTitle),
-      content: Text(l.restoreReadyBody),
+      // iOS does not let an app close itself, so the owner closes it.
+      content: Text(Platform.isIOS ? l.restoreReadyBodyIos : l.restoreReadyBody),
       actions: [
         FilledButton(
-          onPressed: () => SystemNavigator.pop(),
-          child: Text(l.restoreCloseApp),
+          onPressed: Platform.isIOS
+              ? () => Navigator.pop(c)
+              : () => SystemNavigator.pop(),
+          child: Text(Platform.isIOS ? l.restoreReadyOk : l.restoreCloseApp),
         ),
       ],
     ),
