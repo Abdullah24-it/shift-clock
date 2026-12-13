@@ -1,5 +1,6 @@
 import 'package:intl/intl.dart';
 
+import '../../../core/format/duration_format.dart';
 import '../../../core/format/time_format.dart';
 import '../../../core/time/amsterdam.dart';
 import '../../../l10n/app_localizations.dart';
@@ -14,6 +15,13 @@ class ReportText {
   final String locale;
 
   String month(MonthlyReport r) => formatMonth(r.year, r.month, locale);
+
+  /// Hours as a decimal number with the locale's separator: "118,10" in
+  /// Dutch, "118.10" in English.
+  String hours(Duration d) {
+    final s = formatDecimalHours(d);
+    return locale.startsWith('nl') ? s.replaceAll('.', ',') : s;
+  }
 
   String generated(MonthlyReport r) =>
       l.reportGenerated(formatDateTime(r.generatedAt, locale));

@@ -151,6 +151,25 @@ void main() {
       expect(String.fromCharCodes(bytes.take(5)), '%PDF-');
       expect(bytes.length, greaterThan(1000));
     });
+
+    test('PDF lists only name and paid hours, with a total', () {
+      final r = march();
+      final rows = PdfExporter.rows(r, text);
+      final withHours = r.workers.where((w) => w.paid > Duration.zero);
+      expect(rows, hasLength(withHours.length + 1));
+      expect(rows.every((row) => row.length == 2), isTrue);
+      expect(rows.first, [
+        withHours.first.worker.name,
+        text.hours(withHours.first.paid),
+      ]);
+      expect(rows.last.first, text.l.reportTotal);
+    });
+
+    test('hours use a comma in Dutch and a dot in English', () async {
+      const d = Duration(hours: 118, minutes: 6);
+      expect(ReportText(text.l, 'nl').hours(d), '118,10');
+      expect(ReportText(text.l, 'en').hours(d), '118.10');
+    });
   });
 
   group('backup', () {

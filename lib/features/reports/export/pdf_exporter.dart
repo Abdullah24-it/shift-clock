@@ -3,12 +3,20 @@ import 'dart:typed_data';
 import 'package:pdf/pdf.dart';
 import 'package:pdf/widgets.dart' as pw;
 
-import '../../../core/format/duration_format.dart';
 import '../domain/monthly_report.dart';
 import 'report_text.dart';
 
-/// Printable A4 report: summary first, then one section per worker.
+/// Printable A4 list for the bookkeeper: each worker's name and the hours
+/// to pay, plus the total. The day-by-day detail is in the Excel export.
 abstract final class PdfExporter {
+  /// Name and paid hours of every worker who has hours this month, then the
+  /// total.
+  static List<List<String>> rows(MonthlyReport r, ReportText t) => [
+    for (final w in r.workers)
+      if (w.paid > Duration.zero) [w.worker.name, t.hours(w.paid)],
+    [t.l.reportTotal, t.hours(r.paidTotal)],
+  ];
+
   static Future<Uint8List> build(MonthlyReport r, ReportText t) {
     final l = t.l;
     final doc = pw.Document(
@@ -31,26 +39,6 @@ abstract final class PdfExporter {
           },
           border: pw.TableBorder.all(color: PdfColors.grey500, width: 0.5),
         );
-
-    final summaryRows = [
-      for (final w in r.workers)
-        [
-          w.worker.name,
-          '${w.shiftCount}',
-          formatHhMm(w.total),
-          formatHhMm(w.breaks),
-          formatHhMm(w.paid),
-          formatDecimalHours(w.paid),
-        ],
-      [
-        l.reportTotal,
-        '${r.workers.fold(0, (n, w) => n + w.shiftCount)}',
-        '',
-        '',
-        formatHhMm(r.paidTotal),
-        formatDecimalHours(r.paidTotal),
-      ],
-    ];
 
     doc.addPage(
       pw.MultiPage(
@@ -87,58 +75,7 @@ abstract final class PdfExporter {
               style: small.copyWith(color: PdfColors.red800),
             ),
           pw.SizedBox(height: 12),
-          table([
-            l.colWorker,
-            l.reportShifts,
-            l.reportTotalTime,
-            l.reportBreakDeducted,
-            l.reportPaidHhMm,
-            l.reportPaidDecimal,
-          ], summaryRows),
-          for (final w in r.workers) ...[
-            pw.SizedBox(height: 20),
-            pw.Text(
-              _safe(
-                '${w.worker.name} - ${l.colPaid}: ${formatHhMm(w.paid)} '
-                '(${formatDecimalHours(w.paid)})',
-              ),
-              style: header.copyWith(fontSize: 13),
-            ),
-            pw.SizedBox(height: 6),
-            if (w.lines.isEmpty)
-              pw.Text(_safe(l.attendanceEmpty), style: small)
-            else
-              table(
-                [
-                  l.colDate,
-                  l.colIn,
-                  l.colOut,
-                  l.editorBreaks,
-                  l.colTotal,
-                  l.colBreak,
-                  l.colPaid,
-                  l.reportRemark,
-                ],
-                [
-                  for (final line in w.lines)
-                    () {
-                      final totals = line.counted
-                          ? line.evaluation.totals
-                          : null;
-                      return [
-                        t.date(line),
-                        t.clockIn(line),
-                        t.clockOut(line),
-                        t.breaks(line),
-                        totals == null ? '' : formatHhMm(totals.total),
-                        totals == null ? '' : formatHhMm(totals.breaks),
-                        totals == null ? '' : formatHhMm(totals.paid),
-                        t.remark(line),
-                      ];
-                    }(),
-                ],
-              ),
-          ],
+          table([l.colWorker, l.reportPaidDecimal], rows(r, t)),
         ],
       ),
     );
