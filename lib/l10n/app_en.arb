@@ -317,5 +317,41 @@
         "type": "String"
       }
     }
-  }
+  },
+  "fileSaved": "Saved: {path}",
+  "@fileSaved": {
+    "description": "After saving an export on a computer.",
+    "placeholders": {
+      "path": {
+        "type": "String"
+      }
+    }
+  },
+  "workersDelete": "Delete",
+  "workersDeleteTitle": "Delete {name}?",
+  "@workersDeleteTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "workersDeleteBody": "This cannot be undone.",
+  "workersHasRecordsTitle": "{name} has recorded hours",
+  "@workersHasRecordsTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "workersHasRecordsBody": "To keep the reports correct, a worker with recorded hours cannot be deleted. Make {name} inactive instead: they can no longer clock in, and their hours stay in the reports.",
+  "@workersHasRecordsBody": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "workersMakeInactive": "Make inactive"
 }

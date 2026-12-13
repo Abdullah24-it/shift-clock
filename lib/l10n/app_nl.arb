@@ -186,5 +186,12 @@
   "restoreConfirm": "Terugzetten",
   "restoreInvalid": "Dit bestand is geen ShiftClock-back-up.",
   "restoreDone": "Back-up teruggezet.",
-  "restoreFailed": "Terugzetten mislukt, er is niets veranderd: {error}"
+  "restoreFailed": "Terugzetten mislukt, er is niets veranderd: {error}",
+  "fileSaved": "Opgeslagen: {path}",
+  "workersDelete": "Verwijderen",
+  "workersDeleteTitle": "{name} verwijderen?",
+  "workersDeleteBody": "Dit kan niet ongedaan worden gemaakt.",
+  "workersHasRecordsTitle": "{name} heeft geregistreerde uren",
+  "workersHasRecordsBody": "Om de rapporten kloppend te houden kan een medewerker met geregistreerde uren niet worden verwijderd. Maak {name} inactief: dan kan {name} niet meer inklokken en blijven de uren in de rapporten.",
+  "workersMakeInactive": "Inactief maken"
 }

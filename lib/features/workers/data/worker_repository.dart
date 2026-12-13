@@ -5,7 +5,7 @@ import 'package:drift/drift.dart';
 import '../../../core/db/app_database.dart';
 import '../../../core/time/clock.dart';
 
-enum WorkerError { emptyName, invalidCode, codeTaken, notFound }
+enum WorkerError { emptyName, invalidCode, codeTaken, notFound, hasRecords }
 
 class WorkerException implements Exception {
   const WorkerException(this.error);
@@ -16,7 +16,9 @@ class WorkerException implements Exception {
   String toString() => 'WorkerException($error)';
 }
 
-/// Workers are never deleted, only deactivated, so their records stay valid.
+/// A worker with recorded shifts is never deleted, only deactivated, so
+/// reports and the change log stay complete. One added by mistake (no shifts
+/// at all) can be deleted.
 class WorkerRepository {
   WorkerRepository(this._db, {this._clock = const Clock(), Random? random})
     : _random = random ?? Random.secure();
@@ -101,6 +103,27 @@ class WorkerRepository {
       (_db.update(_db.workers)..where((w) => w.id.equals(id))).write(
         WorkersCompanion(isActive: Value(active)),
       );
+
+  /// True if any shift exists for the worker, voided ones included.
+  Future<bool> hasShifts(int id) async {
+    final row = await (_db.select(_db.shifts)
+          ..where((s) => s.workerId.equals(id))
+          ..limit(1))
+        .getSingleOrNull();
+    return row != null;
+  }
+
+  /// Deletes a worker without any shifts. Throws [WorkerError.hasRecords]
+  /// otherwise; deactivate such a worker with [setActive] instead.
+  Future<void> delete(int id) => _db.transaction(() async {
+    if (await hasShifts(id)) {
+      throw const WorkerException(WorkerError.hasRecords);
+    }
+    final count = await (_db.delete(_db.workers)
+          ..where((w) => w.id.equals(id)))
+        .go();
+    if (count == 0) throw const WorkerException(WorkerError.notFound);
+  });
 
   SimpleSelectStatement<$WorkersTable, Worker> _ordered() =>
       _db.select(_db.workers)..orderBy([

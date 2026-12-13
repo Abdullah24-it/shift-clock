@@ -626,4 +626,33 @@ class AppLocalizationsNl extends AppLocalizations {
   String restoreFailed(String error) {
     return 'Terugzetten mislukt, er is niets veranderd: $error';
   }
+
+  @override
+  String fileSaved(String path) {
+    return 'Opgeslagen: $path';
+  }
+
+  @override
+  String get workersDelete => 'Verwijderen';
+
+  @override
+  String workersDeleteTitle(String name) {
+    return '$name verwijderen?';
+  }
+
+  @override
+  String get workersDeleteBody => 'Dit kan niet ongedaan worden gemaakt.';
+
+  @override
+  String workersHasRecordsTitle(String name) {
+    return '$name heeft geregistreerde uren';
+  }
+
+  @override
+  String workersHasRecordsBody(String name) {
+    return 'Om de rapporten kloppend te houden kan een medewerker met geregistreerde uren niet worden verwijderd. Maak $name inactief: dan kan $name niet meer inklokken en blijven de uren in de rapporten.';
+  }
+
+  @override
+  String get workersMakeInactive => 'Inactief maken';
 }

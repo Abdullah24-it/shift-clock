@@ -1,15 +1,24 @@
 import 'dart:io';
 
+import 'package:file_picker/file_picker.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:path/path.dart' as p;
 import 'package:path_provider/path_provider.dart';
 import 'package:share_plus/share_plus.dart';
 
-/// Opens the system share sheet for a file (WhatsApp, email, Drive, Files,
-/// ...). In a browser without file sharing (most desktop browsers) the file
-/// is downloaded instead.
+/// Hands a file to the user. On a computer (Windows, macOS, Linux) that is a
+/// "Save as" window, so they can pick a folder such as the Desktop. On iPad,
+/// iPhone and Android it is the system share sheet (WhatsApp, email, Drive,
+/// Files, ...). In a browser without file sharing (most desktop browsers) the
+/// file is downloaded instead.
+///
+/// The result is dismissed when the user cancels; after a save, its raw
+/// value is the path of the saved file.
 abstract final class FileSharer {
+  static bool get savesToFolder =>
+      !kIsWeb && (Platform.isWindows || Platform.isMacOS || Platform.isLinux);
+
   static Future<ShareResult> shareBytes(
     BuildContext context,
     Uint8List bytes, {
@@ -17,6 +26,7 @@ abstract final class FileSharer {
     required String mimeType,
     String? subject,
   }) async {
+    if (savesToFolder) return _saveAs(bytes, fileName, mimeType, subject);
     final origin = _originOf(context);
     final XFile file;
     if (kIsWeb) {
@@ -28,6 +38,23 @@ abstract final class FileSharer {
       file = XFile(path, mimeType: mimeType);
     }
     return _share(file, fileName, subject, origin);
+  }
+
+  static Future<ShareResult> _saveAs(
+    Uint8List bytes,
+    String fileName,
+    String mimeType,
+    String? title,
+  ) async {
+    final uri = await FilePicker.saveFile(
+      fileName: fileName,
+      bytes: bytes,
+      mimeType: mimeType,
+      dialogTitle: title,
+    );
+    if (uri == null) return const ShareResult('', ShareResultStatus.dismissed);
+    final path = uri.scheme == 'file' ? uri.toFilePath() : uri.toString();
+    return ShareResult(path, ShareResultStatus.success);
   }
 
   static Future<ShareResult> _share(

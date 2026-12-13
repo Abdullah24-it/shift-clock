@@ -1,5 +1,6 @@
 import 'dart:math';
 
+import 'package:drift/drift.dart' show Value;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shift_clock/core/db/app_database.dart';
 import 'package:shift_clock/core/security/pin_hasher.dart';
@@ -92,6 +93,41 @@ void main() {
       expect(await repo.findActiveByCode('4821'), isNotNull);
       await repo.setActive(id, active: false);
       expect(await repo.findActiveByCode('4821'), isNull);
+      expect(await repo.all(), hasLength(1));
+    });
+
+    test('a worker without shifts can be deleted', () async {
+      final repo = WorkerRepository(db);
+      final id = await repo.add(name: 'Typo', code: '1122');
+      await repo.add(name: 'Sari', code: '4821');
+      expect(await repo.hasShifts(id), isFalse);
+      await repo.delete(id);
+      expect((await repo.all()).map((w) => w.name), ['Sari']);
+      // The code is free again.
+      expect(await repo.isCodeTaken('1122'), isFalse);
+    });
+
+    test('a worker with shifts cannot be deleted', () async {
+      final repo = WorkerRepository(db);
+      final id = await repo.add(name: 'Sari', code: '4821');
+      await db.into(db.shifts).insert(
+        ShiftsCompanion.insert(
+          workerId: id,
+          clockIn: DateTime.utc(2026, 12, 1, 9),
+          clockOut: Value(DateTime.utc(2026, 12, 1, 17)),
+        ),
+      );
+      expect(await repo.hasShifts(id), isTrue);
+      await expectLater(
+        repo.delete(id),
+        throwsA(
+          isA<WorkerException>().having(
+            (e) => e.error,
+            'error',
+            WorkerError.hasRecords,
+          ),
+        ),
+      );
       expect(await repo.all(), hasLength(1));
     });
   });

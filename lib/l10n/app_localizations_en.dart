@@ -623,4 +623,33 @@ class AppLocalizationsEn extends AppLocalizations {
   String restoreFailed(String error) {
     return 'Restore failed, nothing was changed: $error';
   }
+
+  @override
+  String fileSaved(String path) {
+    return 'Saved: $path';
+  }
+
+  @override
+  String get workersDelete => 'Delete';
+
+  @override
+  String workersDeleteTitle(String name) {
+    return 'Delete $name?';
+  }
+
+  @override
+  String get workersDeleteBody => 'This cannot be undone.';
+
+  @override
+  String workersHasRecordsTitle(String name) {
+    return '$name has recorded hours';
+  }
+
+  @override
+  String workersHasRecordsBody(String name) {
+    return 'To keep the reports correct, a worker with recorded hours cannot be deleted. Make $name inactive instead: they can no longer clock in, and their hours stay in the reports.';
+  }
+
+  @override
+  String get workersMakeInactive => 'Make inactive';
 }

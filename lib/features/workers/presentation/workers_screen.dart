@@ -8,7 +8,8 @@ import '../../../l10n/app_localizations.dart';
 import '../../admin/presentation/admin_providers.dart';
 import '../data/worker_repository.dart';
 
-/// Add, edit and (de)activate workers. Workers are never deleted.
+/// Add, edit, (de)activate and delete workers. Only workers without any
+/// recorded shifts can be deleted.
 class WorkersScreen extends ConsumerWidget {
   const WorkersScreen({super.key});
 
@@ -161,8 +162,70 @@ class _WorkerFormDialogState extends ConsumerState<WorkerFormDialog> {
           WorkerError.invalidCode => l.workersCodeInvalid,
           WorkerError.codeTaken => l.workersCodeTaken,
           WorkerError.notFound => l.editorNotFound,
+          WorkerError.hasRecords => l.workersHasRecordsTitle(_name.text),
         };
       });
+    }
+  }
+
+  Future<void> _delete(Worker w) async {
+    final l = AppLocalizations.of(context);
+    final repo = ref.read(workerRepositoryProvider);
+    final navigator = Navigator.of(context);
+    if (await repo.hasShifts(w.id)) {
+      if (!mounted) return;
+      final deactivate = await showDialog<bool>(
+        context: context,
+        builder: (context) => AlertDialog(
+          title: Text(l.workersHasRecordsTitle(w.name)),
+          content: Text(l.workersHasRecordsBody(w.name)),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.of(context).pop(false),
+              child: Text(l.cancel),
+            ),
+            if (w.isActive)
+              FilledButton(
+                key: const Key('makeInactive'),
+                onPressed: () => Navigator.of(context).pop(true),
+                child: Text(l.workersMakeInactive),
+              ),
+          ],
+        ),
+      );
+      if (deactivate != true) return;
+      await repo.setActive(w.id, active: false);
+      navigator.pop();
+      return;
+    }
+    if (!mounted) return;
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: Text(l.workersDeleteTitle(w.name)),
+        content: Text(l.workersDeleteBody),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(context).pop(false),
+            child: Text(l.cancel),
+          ),
+          FilledButton(
+            key: const Key('confirmDeleteWorker'),
+            style: FilledButton.styleFrom(
+              backgroundColor: Theme.of(context).colorScheme.error,
+            ),
+            onPressed: () => Navigator.of(context).pop(true),
+            child: Text(l.workersDelete),
+          ),
+        ],
+      ),
+    );
+    if (confirmed != true) return;
+    try {
+      await repo.delete(w.id);
+      navigator.pop();
+    } on WorkerException catch (e) {
+      if (mounted) setState(() => _error = '$e');
     }
   }
 
@@ -170,6 +233,7 @@ class _WorkerFormDialogState extends ConsumerState<WorkerFormDialog> {
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context);
     final theme = Theme.of(context);
+    final worker = widget.worker;
     return AlertDialog(
       title: Text(widget.worker == null ? l.workersAdd : l.workersEdit),
       content: SizedBox(
@@ -242,6 +306,16 @@ class _WorkerFormDialogState extends ConsumerState<WorkerFormDialog> {
         ),
       ),
       actions: [
+        if (worker != null)
+          TextButton.icon(
+            key: const Key('deleteWorker'),
+            style: TextButton.styleFrom(
+              foregroundColor: theme.colorScheme.error,
+            ),
+            icon: const Icon(Icons.delete_outline),
+            label: Text(l.workersDelete),
+            onPressed: _saving ? null : () => _delete(worker),
+          ),
         TextButton(
           onPressed: () => Navigator.of(context).pop(),
           child: Text(l.cancel),

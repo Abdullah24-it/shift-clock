@@ -1219,6 +1219,48 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Restore failed, nothing was changed: {error}'**
   String restoreFailed(String error);
+
+  /// After saving an export on a computer.
+  ///
+  /// In en, this message translates to:
+  /// **'Saved: {path}'**
+  String fileSaved(String path);
+
+  /// No description provided for @workersDelete.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete'**
+  String get workersDelete;
+
+  /// No description provided for @workersDeleteTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete {name}?'**
+  String workersDeleteTitle(String name);
+
+  /// No description provided for @workersDeleteBody.
+  ///
+  /// In en, this message translates to:
+  /// **'This cannot be undone.'**
+  String get workersDeleteBody;
+
+  /// No description provided for @workersHasRecordsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} has recorded hours'**
+  String workersHasRecordsTitle(String name);
+
+  /// No description provided for @workersHasRecordsBody.
+  ///
+  /// In en, this message translates to:
+  /// **'To keep the reports correct, a worker with recorded hours cannot be deleted. Make {name} inactive instead: they can no longer clock in, and their hours stay in the reports.'**
+  String workersHasRecordsBody(String name);
+
+  /// No description provided for @workersMakeInactive.
+  ///
+  /// In en, this message translates to:
+  /// **'Make inactive'**
+  String get workersMakeInactive;
 }
 
 class _AppLocalizationsDelegate

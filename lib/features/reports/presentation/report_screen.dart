@@ -1,6 +1,7 @@
 import 'dart:typed_data';
 
 import 'package:flutter/material.dart';
+import 'package:share_plus/share_plus.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/format/duration_format.dart';
@@ -77,9 +78,10 @@ class _ReportScreenState extends ConsumerState<ReportScreen> {
         '${r.year}-${r.month.toString().padLeft(2, '0')}';
     setState(() => _exporting = true);
     try {
+      final ShareResult result;
       switch (format) {
         case ExportFormat.xlsx:
-          await FileSharer.shareBytes(
+          result = await FileSharer.shareBytes(
             context,
             Uint8List.fromList(XlsxExporter.build(r, text)),
             fileName: '$base.xlsx',
@@ -89,13 +91,19 @@ class _ReportScreenState extends ConsumerState<ReportScreen> {
         case ExportFormat.pdf:
           final pdf = await PdfExporter.build(r, text);
           if (!mounted) return;
-          await FileSharer.shareBytes(
+          result = await FileSharer.shareBytes(
             context,
             pdf,
             fileName: '$base.pdf',
             mimeType: 'application/pdf',
             subject: '${r.restaurantName} ${text.month(r)}',
           );
+      }
+      if (mounted &&
+          FileSharer.savesToFolder &&
+          result.status == ShareResultStatus.success) {
+        ScaffoldMessenger.of(context)
+            .showSnackBar(SnackBar(content: Text(l.fileSaved(result.raw))));
       }
     } catch (e) {
       if (mounted) {
