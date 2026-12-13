@@ -575,7 +575,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get backupHelp =>
-      'A backup is a copy of all data. Save it to Google Drive or email it to yourself, so nothing is lost if the tablet is reset.';
+      'A backup is a copy of all data. Save it to Files, Google Drive or email it to yourself, so nothing is lost if the tablet is reset or the browser data is cleared.';
 
   @override
   String get backupMake => 'Make backup';
@@ -607,7 +607,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String restoreConfirmBody(String file) {
-    return 'All current data on this tablet (workers, shifts, settings) is replaced by \"$file\". The current data is kept as a separate file just in case.';
+    return 'All current data on this device (workers, shifts, settings) is replaced by \"$file\". Make a backup first if you are not sure.';
   }
 
   @override
@@ -617,19 +617,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get restoreInvalid => 'This file is not a Toko Frederik backup.';
 
   @override
-  String get restoreReadyTitle => 'Restore ready';
+  String get restoreDone => 'Backup restored.';
 
   @override
-  String get restoreReadyBody =>
-      'The app now closes. Open it again to use the restored data.';
-
-  @override
-  String get restoreCloseApp => 'Close app';
-
-  @override
-  String get restoreReadyBodyIos =>
-      'Close the app completely (swipe it away in the app switcher) and open it again to use the restored data.';
-
-  @override
-  String get restoreReadyOk => 'OK';
+  String restoreFailed(String error) {
+    return 'Restore failed, nothing was changed: $error';
+  }
 }

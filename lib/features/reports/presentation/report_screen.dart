@@ -1,3 +1,5 @@
+import 'dart:typed_data';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -79,7 +81,7 @@ class _ReportScreenState extends ConsumerState<ReportScreen> {
         case ExportFormat.xlsx:
           await FileSharer.shareBytes(
             context,
-            XlsxExporter.build(r, text),
+            Uint8List.fromList(XlsxExporter.build(r, text)),
             fileName: '$base.xlsx',
             mimeType: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
             subject: '${r.restaurantName} ${text.month(r)}',

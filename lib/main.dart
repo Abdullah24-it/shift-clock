@@ -7,7 +7,6 @@ import 'core/db/app_database.dart';
 import 'core/kiosk/kiosk_mode.dart';
 import 'core/providers.dart';
 import 'core/time/amsterdam.dart';
-import 'features/backup/data/backup_service.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -15,8 +14,6 @@ Future<void> main() async {
   await initializeDateFormatting();
   await KioskMode.keepScreenOn();
   await KioskMode.enterImmersive();
-  // A restore picked in Settings is swapped in before the database opens.
-  await BackupService.applyPendingRestore();
   runApp(
     ProviderScope(
       overrides: [databaseProvider.overrideWithValue(AppDatabase.open())],

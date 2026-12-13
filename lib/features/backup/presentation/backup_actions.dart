@@ -1,11 +1,6 @@
-import 'dart:io';
-
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:path/path.dart' as p;
-import 'package:path_provider/path_provider.dart';
 import 'package:share_plus/share_plus.dart';
 
 import '../../../core/format/time_format.dart';
@@ -18,7 +13,7 @@ import '../data/backup_service.dart';
 /// The admin is reminded when the last backup is older than this.
 const backupReminderAfter = Duration(days: 30);
 
-/// Creates a backup file and opens the share sheet (Drive, email, ...).
+/// Creates a backup file and opens the share sheet (Files, Drive, email, ...).
 Future<void> makeBackup(BuildContext context, WidgetRef ref) async {
   final l = AppLocalizations.of(context);
   final messenger = ScaffoldMessenger.of(context);
@@ -27,16 +22,17 @@ Future<void> makeBackup(BuildContext context, WidgetRef ref) async {
   String two(int v) => v.toString().padLeft(2, '0');
   final name =
       'toko_frederik_backup_${local.year}-${two(local.month)}-${two(local.day)}'
-      '_${two(local.hour)}${two(local.minute)}.sqlite';
+      '_${two(local.hour)}${two(local.minute)}.json';
   try {
-    final dir = await getTemporaryDirectory();
-    final file = await BackupService(ref.read(databaseProvider))
-        .writeBackup(File(p.join(dir.path, name)));
+    final bytes = await BackupService(
+      ref.read(databaseProvider),
+    ).export(nowUtc: now);
     if (!context.mounted) return;
-    final result = await FileSharer.shareFile(
+    final result = await FileSharer.shareBytes(
       context,
-      file,
-      mimeType: 'application/octet-stream',
+      bytes,
+      fileName: name,
+      mimeType: 'application/json',
       subject: name,
     );
     if (result.status != ShareResultStatus.dismissed) {
@@ -48,13 +44,22 @@ Future<void> makeBackup(BuildContext context, WidgetRef ref) async {
   }
 }
 
-/// Picks a backup file, checks it and stages it. The app then closes (on
-/// iOS: the owner closes it) and uses the restored data on the next start.
-Future<void> restoreBackup(BuildContext context) async {
+/// Picks a backup file, checks it and, after confirmation, replaces all
+/// data with it. Takes effect immediately.
+Future<void> restoreBackup(BuildContext context, WidgetRef ref) async {
   final l = AppLocalizations.of(context);
   final messenger = ScaffoldMessenger.of(context);
   final files = await FilePicker.pickFiles();
   if (files.isEmpty || !context.mounted) return;
+
+  final BackupData backup;
+  try {
+    backup = BackupService.parse(await files.first.readAsBytes());
+  } on RestoreException {
+    messenger.showSnackBar(SnackBar(content: Text(l.restoreInvalid)));
+    return;
+  }
+  if (!context.mounted) return;
 
   final ok = await showDialog<bool>(
     context: context,
@@ -74,32 +79,14 @@ Future<void> restoreBackup(BuildContext context) async {
       ],
     ),
   );
-  if (ok != true || !context.mounted) return;
+  if (ok != true) return;
 
   try {
-    await BackupService.stageRestore(await files.first.readAsBytes());
-  } on RestoreException {
-    messenger.showSnackBar(SnackBar(content: Text(l.restoreInvalid)));
-    return;
+    await BackupService(ref.read(databaseProvider)).restore(backup);
+    messenger.showSnackBar(SnackBar(content: Text(l.restoreDone)));
+  } catch (e) {
+    messenger.showSnackBar(SnackBar(content: Text(l.restoreFailed('$e'))));
   }
-  if (!context.mounted) return;
-  await showDialog<void>(
-    context: context,
-    barrierDismissible: false,
-    builder: (c) => AlertDialog(
-      title: Text(l.restoreReadyTitle),
-      // iOS does not let an app close itself, so the owner closes it.
-      content: Text(Platform.isIOS ? l.restoreReadyBodyIos : l.restoreReadyBody),
-      actions: [
-        FilledButton(
-          onPressed: Platform.isIOS
-              ? () => Navigator.pop(c)
-              : () => SystemNavigator.pop(),
-          child: Text(Platform.isIOS ? l.restoreReadyOk : l.restoreCloseApp),
-        ),
-      ],
-    ),
-  );
 }
 
 /// Shown on the dashboard when a backup is due.

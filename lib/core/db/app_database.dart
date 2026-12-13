@@ -11,8 +11,18 @@ const databaseName = 'toko_frederik';
 class AppDatabase extends _$AppDatabase {
   AppDatabase(super.executor);
 
-  /// The on-device database (app documents dir / toko_frederik.sqlite).
-  factory AppDatabase.open() => AppDatabase(driftDatabase(name: databaseName));
+  /// The on-device database: app documents dir / toko_frederik.sqlite, or
+  /// in a browser the site's own storage (OPFS / IndexedDB). The web build
+  /// needs web/sqlite3.wasm and web/drift_worker.js (see README).
+  factory AppDatabase.open() => AppDatabase(
+    driftDatabase(
+      name: databaseName,
+      web: DriftWebOptions(
+        sqlite3Wasm: Uri.parse('sqlite3.wasm'),
+        driftWorker: Uri.parse('drift_worker.js'),
+      ),
+    ),
+  );
 
   @override
   int get schemaVersion => 1;

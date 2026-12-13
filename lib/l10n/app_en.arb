@@ -1,12 +1,17 @@
 {
   "@@locale": "en",
-
   "clockEnterCode": "Enter your personal code",
   "clockOk": "OK",
   "clockClear": "Clear",
   "clockBackspace": "Delete",
   "clockHello": "Hi {name}",
-  "@clockHello": { "placeholders": { "name": { "type": "String" } } },
+  "@clockHello": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
   "clockStatusNotClockedIn": "You are not clocked in",
   "clockStatusWorking": "You are working",
   "clockStatusOnBreak": "You are on a break",
@@ -19,16 +24,27 @@
   "clockDoneEndBreak": "Back to work",
   "clockDoneClockOut": "Clocked out",
   "clockAtTime": "at {time}",
-  "@clockAtTime": { "placeholders": { "time": { "type": "String" } } },
+  "@clockAtTime": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
   "clockInvalidCode": "Unknown code. Please try again.",
   "clockCodeTooShort": "A code has 4 to 6 digits.",
   "clockLocked": "Too many wrong attempts. Please wait {seconds} seconds.",
-  "@clockLocked": { "placeholders": { "seconds": { "type": "int" } } },
+  "@clockLocked": {
+    "placeholders": {
+      "seconds": {
+        "type": "int"
+      }
+    }
+  },
   "clockDuplicate": "This was already recorded a moment ago.",
   "clockNotAllowed": "Your status has changed. Please enter your code again.",
   "clockError": "Something went wrong. Please try again or tell the owner.",
   "cancel": "Cancel",
-
   "adminButton": "Admin",
   "pinEnterTitle": "Owner PIN",
   "pinWrong": "Wrong PIN.",
@@ -36,23 +52,35 @@
   "pinSetupHint": "4 to 6 digits. You need it to open the admin area.",
   "pinRepeatTitle": "Repeat the PIN",
   "pinMismatch": "The PINs do not match. Start again.",
-
   "adminTitle": "Admin",
   "adminLoadDemo": "Load demo data",
   "adminDemoLoaded": "Demo data loaded: {workers} workers, {shifts} shifts.",
-  "@adminDemoLoaded": { "placeholders": { "workers": { "type": "int" }, "shifts": { "type": "int" } } },
+  "@adminDemoLoaded": {
+    "placeholders": {
+      "workers": {
+        "type": "int"
+      },
+      "shifts": {
+        "type": "int"
+      }
+    }
+  },
   "adminDemoCodes": "Demo codes: {codes}",
-  "@adminDemoCodes": { "placeholders": { "codes": { "type": "String" } } },
+  "@adminDemoCodes": {
+    "placeholders": {
+      "codes": {
+        "type": "String"
+      }
+    }
+  },
   "adminLanguage": "Language",
   "adminBackToClock": "Back to clock",
   "save": "Save",
   "hourShort": "hour",
-
   "navDashboard": "Dashboard",
   "navAttendance": "Attendance",
   "navWorkers": "Workers",
   "navSettings": "Settings",
-
   "attentionTitle": "Needs attention",
   "attentionNone": "Nothing to fix. All shifts look fine.",
   "attentionFix": "Edit/Fix",
@@ -61,13 +89,11 @@
   "issueShiftOpenTooLong": "Shift open too long",
   "issueBreakTooLong": "Very long break",
   "issueNoBreak": "Long shift without break",
-
   "dashWorkingNow": "Clocked in now",
   "dashOnBreak": "On break now",
   "dashTodayTotal": "Paid hours today so far",
   "dashHoursPerWorker": "Hours per worker",
   "dashFlaggedExcluded": "Shifts that need fixing are not counted until fixed.",
-
   "colDate": "Date",
   "colWorker": "Worker",
   "colStatus": "Status",
@@ -80,7 +106,6 @@
   "colPaid": "Paid",
   "statusOpen": "open",
   "badgeEdited": "Edited",
-
   "allWorkers": "All workers",
   "previousMonth": "Previous month",
   "nextMonth": "Next month",
@@ -88,10 +113,30 @@
   "attendanceAddShift": "Add shift",
   "attendanceEmpty": "No shifts in this period.",
   "attendanceSummary": "{count} shifts · paid {paid} · {excluded} not counted (open or needs fixing)",
-  "@attendanceSummary": { "placeholders": { "count": { "type": "int" }, "paid": { "type": "String" }, "excluded": { "type": "int" } } },
-
+  "@attendanceSummary": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "paid": {
+        "type": "String"
+      },
+      "excluded": {
+        "type": "int"
+      }
+    }
+  },
   "editorTitle": "Shift {name} · {date}",
-  "@editorTitle": { "placeholders": { "name": { "type": "String" }, "date": { "type": "String" } } },
+  "@editorTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "date": {
+        "type": "String"
+      }
+    }
+  },
   "editorNewTitle": "Add missing shift",
   "editorNotFound": "This shift no longer exists.",
   "editorClockIn": "Clock in",
@@ -125,7 +170,6 @@
   "logVoided": "Voided",
   "logBefore": "Before",
   "logAfter": "After",
-
   "valClockOutBeforeIn": "Clock-out must be after clock-in.",
   "valInFuture": "Times cannot be in the future.",
   "valBreakEndBeforeStart": "A break must end after it starts.",
@@ -134,7 +178,6 @@
   "valOpenBreakClosedShift": "A finished shift cannot have a break without an end time.",
   "valTwoOpenBreaks": "Only one break can be running.",
   "valOverlapsOtherShift": "This overlaps another shift of the same worker.",
-
   "workersAdd": "Add worker",
   "workersEdit": "Edit worker",
   "workersEmpty": "No workers yet. Add the first one.",
@@ -151,7 +194,6 @@
   "workersNameRequired": "Enter a name.",
   "workersCodeInvalid": "The code must be 4 to 6 digits.",
   "workersCodeTaken": "This code is already in use.",
-
   "settingsGeneral": "General",
   "settingsRestaurantName": "Restaurant name",
   "settingsRounding": "Rounding",
@@ -167,17 +209,40 @@
   "settingsNewPin": "New PIN",
   "settingsPinChanged": "Owner PIN changed.",
   "settingsDemo": "Demo data",
-
   "navReports": "Reports",
   "reportTitle": "Paid hours {month}",
-  "@reportTitle": { "placeholders": { "month": { "type": "String" } } },
+  "@reportTitle": {
+    "placeholders": {
+      "month": {
+        "type": "String"
+      }
+    }
+  },
   "reportGenerated": "Generated {date}",
-  "@reportGenerated": { "placeholders": { "date": { "type": "String" } } },
+  "@reportGenerated": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
   "reportRounding": "Paid time per shift rounded to the nearest {minutes} min",
-  "@reportRounding": { "placeholders": { "minutes": { "type": "int" } } },
+  "@reportRounding": {
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
   "reportRoundingNone": "No rounding",
   "reportExcludedNote": "{count} shifts are open or need fixing and are not included.",
-  "@reportExcludedNote": { "placeholders": { "count": { "type": "int" } } },
+  "@reportExcludedNote": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "reportSummarySheet": "Summary",
   "reportShifts": "Shifts",
   "reportTotalTime": "Total time",
@@ -191,33 +256,66 @@
   "reportExportExcel": "Export Excel",
   "reportExportPdf": "Export PDF",
   "reportExportFailed": "Export failed: {error}",
-  "@reportExportFailed": { "placeholders": { "error": { "type": "String" } } },
+  "@reportExportFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
   "reportFilePrefix": "hours",
   "reportFixTitle": "{count, plural, =1{1 shift needs fixing} other{{count} shifts need fixing}}",
-  "@reportFixTitle": { "placeholders": { "count": { "type": "int" } } },
+  "@reportFixTitle": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "reportFixBody": "Open or flagged shifts are not in the totals. Fix them first so the hours are complete.",
   "reportGoFix": "Go fix them",
   "reportExportAnyway": "Export anyway",
-
   "backupTitle": "Backup",
-  "backupHelp": "A backup is a copy of all data. Save it to Google Drive or email it to yourself, so nothing is lost if the tablet is reset.",
+  "backupHelp": "A backup is a copy of all data. Save it to Files, Google Drive or email it to yourself, so nothing is lost if the tablet is reset or the browser data is cleared.",
   "backupMake": "Make backup",
   "backupNever": "No backup made yet.",
   "backupLast": "Last backup: {date}",
-  "@backupLast": { "placeholders": { "date": { "type": "String" } } },
+  "@backupLast": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
   "backupReminderTitle": "Time for a backup",
   "backupDone": "Backup created.",
   "backupFailed": "Backup failed: {error}",
-  "@backupFailed": { "placeholders": { "error": { "type": "String" } } },
+  "@backupFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
   "restoreButton": "Restore backup",
   "restoreConfirmTitle": "Restore this backup?",
-  "restoreConfirmBody": "All current data on this tablet (workers, shifts, settings) is replaced by \"{file}\". The current data is kept as a separate file just in case.",
-  "@restoreConfirmBody": { "placeholders": { "file": { "type": "String" } } },
+  "restoreConfirmBody": "All current data on this device (workers, shifts, settings) is replaced by \"{file}\". Make a backup first if you are not sure.",
+  "@restoreConfirmBody": {
+    "placeholders": {
+      "file": {
+        "type": "String"
+      }
+    }
+  },
   "restoreConfirm": "Restore",
   "restoreInvalid": "This file is not a Toko Frederik backup.",
-  "restoreReadyTitle": "Restore ready",
-  "restoreReadyBody": "The app now closes. Open it again to use the restored data.",
-  "restoreCloseApp": "Close app",
-  "restoreReadyBodyIos": "Close the app completely (swipe it away in the app switcher) and open it again to use the restored data.",
-  "restoreReadyOk": "OK"
+  "restoreDone": "Backup restored.",
+  "restoreFailed": "Restore failed, nothing was changed: {error}",
+  "@restoreFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  }
 }

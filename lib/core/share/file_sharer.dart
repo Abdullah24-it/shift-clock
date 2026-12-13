@@ -1,47 +1,58 @@
 import 'dart:io';
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:path/path.dart' as p;
 import 'package:path_provider/path_provider.dart';
 import 'package:share_plus/share_plus.dart';
 
-/// Writes a file to the app's temp folder and opens the system share sheet
-/// (WhatsApp, email, Drive, Files, ...).
+/// Opens the system share sheet for a file (WhatsApp, email, Drive, Files,
+/// ...). In a browser without file sharing (most desktop browsers) the file
+/// is downloaded instead.
 abstract final class FileSharer {
   static Future<ShareResult> shareBytes(
     BuildContext context,
-    List<int> bytes, {
+    Uint8List bytes, {
     required String fileName,
     required String mimeType,
     String? subject,
   }) async {
     final origin = _originOf(context);
-    final dir = await getTemporaryDirectory();
-    final file = File(p.join(dir.path, fileName));
-    await file.writeAsBytes(bytes, flush: true);
-    return _share(file, mimeType, subject, origin);
+    final XFile file;
+    if (kIsWeb) {
+      file = XFile.fromData(bytes, name: fileName, mimeType: mimeType);
+    } else {
+      final dir = await getTemporaryDirectory();
+      final path = p.join(dir.path, fileName);
+      await File(path).writeAsBytes(bytes, flush: true);
+      file = XFile(path, mimeType: mimeType);
+    }
+    return _share(file, fileName, subject, origin);
   }
 
-  static Future<ShareResult> shareFile(
-    BuildContext context,
-    File file, {
-    required String mimeType,
-    String? subject,
-  }) => _share(file, mimeType, subject, _originOf(context));
-
   static Future<ShareResult> _share(
-    File file,
-    String mimeType,
+    XFile file,
+    String fileName,
     String? subject,
     Rect? origin,
-  ) => SharePlus.instance.share(
-    ShareParams(
-      files: [XFile(file.path, mimeType: mimeType)],
+  ) async {
+    final params = ShareParams(
+      files: [file],
+      fileNameOverrides: kIsWeb ? [fileName] : null,
       subject: subject,
       title: subject,
       sharePositionOrigin: origin,
-    ),
-  );
+    );
+    if (!kIsWeb) return SharePlus.instance.share(params);
+    try {
+      final result = await SharePlus.instance.share(params);
+      if (result.status != ShareResultStatus.unavailable) return result;
+    } catch (_) {
+      // Browser cannot share files: fall through to a download.
+    }
+    await file.saveTo(fileName);
+    return const ShareResult('download', ShareResultStatus.success);
+  }
 
   /// On iPad the share sheet is a popover and needs an anchor, otherwise
   /// sharing fails. Anchor it to the middle of the calling screen.

@@ -1139,7 +1139,7 @@ abstract class AppLocalizations {
   /// No description provided for @backupHelp.
   ///
   /// In en, this message translates to:
-  /// **'A backup is a copy of all data. Save it to Google Drive or email it to yourself, so nothing is lost if the tablet is reset.'**
+  /// **'A backup is a copy of all data. Save it to Files, Google Drive or email it to yourself, so nothing is lost if the tablet is reset or the browser data is cleared.'**
   String get backupHelp;
 
   /// No description provided for @backupMake.
@@ -1193,7 +1193,7 @@ abstract class AppLocalizations {
   /// No description provided for @restoreConfirmBody.
   ///
   /// In en, this message translates to:
-  /// **'All current data on this tablet (workers, shifts, settings) is replaced by \"{file}\". The current data is kept as a separate file just in case.'**
+  /// **'All current data on this device (workers, shifts, settings) is replaced by \"{file}\". Make a backup first if you are not sure.'**
   String restoreConfirmBody(String file);
 
   /// No description provided for @restoreConfirm.
@@ -1208,35 +1208,17 @@ abstract class AppLocalizations {
   /// **'This file is not a Toko Frederik backup.'**
   String get restoreInvalid;
 
-  /// No description provided for @restoreReadyTitle.
+  /// No description provided for @restoreDone.
   ///
   /// In en, this message translates to:
-  /// **'Restore ready'**
-  String get restoreReadyTitle;
+  /// **'Backup restored.'**
+  String get restoreDone;
 
-  /// No description provided for @restoreReadyBody.
+  /// No description provided for @restoreFailed.
   ///
   /// In en, this message translates to:
-  /// **'The app now closes. Open it again to use the restored data.'**
-  String get restoreReadyBody;
-
-  /// No description provided for @restoreCloseApp.
-  ///
-  /// In en, this message translates to:
-  /// **'Close app'**
-  String get restoreCloseApp;
-
-  /// No description provided for @restoreReadyBodyIos.
-  ///
-  /// In en, this message translates to:
-  /// **'Close the app completely (swipe it away in the app switcher) and open it again to use the restored data.'**
-  String get restoreReadyBodyIos;
-
-  /// No description provided for @restoreReadyOk.
-  ///
-  /// In en, this message translates to:
-  /// **'OK'**
-  String get restoreReadyOk;
+  /// **'Restore failed, nothing was changed: {error}'**
+  String restoreFailed(String error);
 }
 
 class _AppLocalizationsDelegate

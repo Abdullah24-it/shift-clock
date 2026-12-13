@@ -578,7 +578,7 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get backupHelp =>
-      'Een back-up is een kopie van alle gegevens. Bewaar hem in Google Drive of mail hem naar jezelf, zodat er niets verloren gaat als de tablet gereset wordt.';
+      'Een back-up is een kopie van alle gegevens. Bewaar hem in Bestanden, Google Drive of mail hem naar jezelf, zodat er niets verloren gaat als de tablet gereset wordt of de browsergegevens gewist worden.';
 
   @override
   String get backupMake => 'Back-up maken';
@@ -610,7 +610,7 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String restoreConfirmBody(String file) {
-    return 'Alle huidige gegevens op deze tablet (medewerkers, diensten, instellingen) worden vervangen door \"$file\". De huidige gegevens blijven voor de zekerheid als apart bestand bewaard.';
+    return 'Alle huidige gegevens op dit apparaat (medewerkers, diensten, instellingen) worden vervangen door \"$file\". Maak eerst een back-up als je twijfelt.';
   }
 
   @override
@@ -620,19 +620,10 @@ class AppLocalizationsNl extends AppLocalizations {
   String get restoreInvalid => 'Dit bestand is geen Toko Frederik-back-up.';
 
   @override
-  String get restoreReadyTitle => 'Terugzetten klaar';
+  String get restoreDone => 'Back-up teruggezet.';
 
   @override
-  String get restoreReadyBody =>
-      'De app sluit nu. Open hem opnieuw om de teruggezette gegevens te gebruiken.';
-
-  @override
-  String get restoreCloseApp => 'App sluiten';
-
-  @override
-  String get restoreReadyBodyIos =>
-      'Sluit de app helemaal af (veeg hem weg in de appkiezer) en open hem opnieuw om de teruggezette gegevens te gebruiken.';
-
-  @override
-  String get restoreReadyOk => 'OK';
+  String restoreFailed(String error) {
+    return 'Terugzetten mislukt, er is niets veranderd: $error';
+  }
 }

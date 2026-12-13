@@ -1,4 +1,4 @@
-import 'dart:io';
+import 'dart:convert';
 import 'dart:typed_data';
 
 import 'package:excel/excel.dart';
@@ -9,6 +9,7 @@ import 'package:toko_frederik_clock/core/db/app_database.dart';
 import 'package:toko_frederik_clock/core/time/amsterdam.dart';
 import 'package:toko_frederik_clock/features/attendance/domain/shift_with_breaks.dart';
 import 'package:toko_frederik_clock/features/backup/data/backup_service.dart';
+import 'package:toko_frederik_clock/features/demo/demo_seed.dart';
 import 'package:toko_frederik_clock/features/reports/domain/monthly_report.dart';
 import 'package:toko_frederik_clock/features/reports/export/pdf_exporter.dart';
 import 'package:toko_frederik_clock/features/reports/export/report_text.dart';
@@ -153,37 +154,50 @@ void main() {
   });
 
   group('backup', () {
-    late Directory temp;
-    setUp(() => temp = Directory.systemTemp.createTempSync('toko_backup'));
-    tearDown(() => temp.deleteSync(recursive: true));
+    test('export -> parse -> restore brings back all data', () async {
+      final source = memoryDatabase();
+      final now = ams(2026, 11, 3, 12);
+      await DemoSeed(source, nowUtc: now).run();
+      final bytes = await BackupService(source).export(nowUtc: now);
+      final workers = await source.select(source.workers).get();
+      final shifts = await source.select(source.shifts).get();
+      final breaks = await source.select(source.breakEntries).get();
+      await source.close();
 
-    test('backup file is a valid restore source', () async {
-      final db = memoryDatabase();
-      await db
-          .into(db.workers)
+      final target = memoryDatabase();
+      await target
+          .into(target.workers)
           .insert(
             WorkersCompanion.insert(
-              name: 'Sari',
-              code: '4821',
+              name: 'Old',
+              code: '9999',
               createdAt: ams(2026, 1, 1),
             ),
           );
-      final file = await BackupService(db)
-          .writeBackup(File('${temp.path}/backup.sqlite'));
-      await db.close();
+      await BackupService(target).restore(BackupService.parse(bytes));
 
-      final bytes = file.readAsBytesSync();
-      expect(
-        () => BackupService.validate(bytes, tempDir: temp),
-        returnsNormally,
-      );
+      expect(await target.select(target.workers).get(), workers);
+      expect(await target.select(target.shifts).get(), shifts);
+      expect(await target.select(target.breakEntries).get(), breaks);
+      await target.close();
     });
 
-    test('random files and other databases are refused', () {
+    test('random files and other JSON are refused', () {
       expect(
-        () => BackupService.validate(
-          Uint8List.fromList(List.filled(200, 7)),
-          tempDir: temp,
+        () => BackupService.parse(Uint8List.fromList(List.filled(200, 7))),
+        throwsA(isA<RestoreException>()),
+      );
+      expect(
+        () => BackupService.parse(
+          Uint8List.fromList(utf8.encode('{"app": "other", "tables": {}}')),
+        ),
+        throwsA(isA<RestoreException>()),
+      );
+      expect(
+        () => BackupService.parse(
+          Uint8List.fromList(
+            utf8.encode('{"app": "toko_frederik", "format": 1, "tables": {}}'),
+          ),
         ),
         throwsA(isA<RestoreException>()),
       );

@@ -1,6 +1,5 @@
 {
   "@@locale": "nl",
-
   "clockEnterCode": "Voer je persoonlijke code in",
   "clockOk": "OK",
   "clockClear": "Wissen",
@@ -25,7 +24,6 @@
   "clockNotAllowed": "Je status is veranderd. Voer je code opnieuw in.",
   "clockError": "Er ging iets mis. Probeer het opnieuw of meld het bij de eigenaar.",
   "cancel": "Annuleren",
-
   "adminButton": "Beheer",
   "pinEnterTitle": "Eigenaar-PIN",
   "pinWrong": "Onjuiste PIN.",
@@ -33,7 +31,6 @@
   "pinSetupHint": "4 tot 6 cijfers. Hiermee open je het beheer.",
   "pinRepeatTitle": "Herhaal de PIN",
   "pinMismatch": "De PIN-codes komen niet overeen. Begin opnieuw.",
-
   "adminTitle": "Beheer",
   "adminLoadDemo": "Demogegevens laden",
   "adminDemoLoaded": "Demogegevens geladen: {workers} medewerkers, {shifts} diensten.",
@@ -42,12 +39,10 @@
   "adminBackToClock": "Terug naar de klok",
   "save": "Opslaan",
   "hourShort": "uur",
-
   "navDashboard": "Dashboard",
   "navAttendance": "Registraties",
   "navWorkers": "Medewerkers",
   "navSettings": "Instellingen",
-
   "attentionTitle": "Aandacht nodig",
   "attentionNone": "Niets te herstellen. Alle diensten zien er goed uit.",
   "attentionFix": "Bewerken",
@@ -56,13 +51,11 @@
   "issueShiftOpenTooLong": "Dienst te lang open",
   "issueBreakTooLong": "Erg lange pauze",
   "issueNoBreak": "Lange dienst zonder pauze",
-
   "dashWorkingNow": "Nu ingeklokt",
   "dashOnBreak": "Nu met pauze",
   "dashTodayTotal": "Betaalde uren vandaag tot nu toe",
   "dashHoursPerWorker": "Uren per medewerker",
   "dashFlaggedExcluded": "Diensten die hersteld moeten worden tellen pas mee na herstel.",
-
   "colDate": "Datum",
   "colWorker": "Medewerker",
   "colStatus": "Status",
@@ -75,7 +68,6 @@
   "colPaid": "Betaald",
   "statusOpen": "open",
   "badgeEdited": "Bewerkt",
-
   "allWorkers": "Alle medewerkers",
   "previousMonth": "Vorige maand",
   "nextMonth": "Volgende maand",
@@ -83,7 +75,6 @@
   "attendanceAddShift": "Dienst toevoegen",
   "attendanceEmpty": "Geen diensten in deze periode.",
   "attendanceSummary": "{count} diensten · betaald {paid} · {excluded} telt niet mee (open of moet hersteld)",
-
   "editorTitle": "Dienst {name} · {date}",
   "editorNewTitle": "Ontbrekende dienst toevoegen",
   "editorNotFound": "Deze dienst bestaat niet meer.",
@@ -118,7 +109,6 @@
   "logVoided": "Ongeldig gemaakt",
   "logBefore": "Voor",
   "logAfter": "Na",
-
   "valClockOutBeforeIn": "Uitklokken moet na inklokken zijn.",
   "valInFuture": "Tijden kunnen niet in de toekomst liggen.",
   "valBreakEndBeforeStart": "Een pauze moet eindigen na het begin.",
@@ -127,7 +117,6 @@
   "valOpenBreakClosedShift": "Een afgesloten dienst kan geen pauze zonder eindtijd hebben.",
   "valTwoOpenBreaks": "Er kan maar één pauze tegelijk lopen.",
   "valOverlapsOtherShift": "Dit overlapt met een andere dienst van dezelfde medewerker.",
-
   "workersAdd": "Medewerker toevoegen",
   "workersEdit": "Medewerker bewerken",
   "workersEmpty": "Nog geen medewerkers. Voeg de eerste toe.",
@@ -144,7 +133,6 @@
   "workersNameRequired": "Vul een naam in.",
   "workersCodeInvalid": "De code moet 4 tot 6 cijfers zijn.",
   "workersCodeTaken": "Deze code is al in gebruik.",
-
   "settingsGeneral": "Algemeen",
   "settingsRestaurantName": "Naam restaurant",
   "settingsRounding": "Afronding",
@@ -160,7 +148,6 @@
   "settingsNewPin": "Nieuwe PIN",
   "settingsPinChanged": "Eigenaar-PIN gewijzigd.",
   "settingsDemo": "Demogegevens",
-
   "navReports": "Rapporten",
   "reportTitle": "Betaalde uren {month}",
   "reportGenerated": "Gemaakt op {date}",
@@ -185,9 +172,8 @@
   "reportFixBody": "Open of gemarkeerde diensten tellen niet mee in de totalen. Herstel ze eerst, dan zijn de uren compleet.",
   "reportGoFix": "Nu herstellen",
   "reportExportAnyway": "Toch exporteren",
-
   "backupTitle": "Back-up",
-  "backupHelp": "Een back-up is een kopie van alle gegevens. Bewaar hem in Google Drive of mail hem naar jezelf, zodat er niets verloren gaat als de tablet gereset wordt.",
+  "backupHelp": "Een back-up is een kopie van alle gegevens. Bewaar hem in Bestanden, Google Drive of mail hem naar jezelf, zodat er niets verloren gaat als de tablet gereset wordt of de browsergegevens gewist worden.",
   "backupMake": "Back-up maken",
   "backupNever": "Nog geen back-up gemaakt.",
   "backupLast": "Laatste back-up: {date}",
@@ -196,12 +182,9 @@
   "backupFailed": "Back-up mislukt: {error}",
   "restoreButton": "Back-up terugzetten",
   "restoreConfirmTitle": "Deze back-up terugzetten?",
-  "restoreConfirmBody": "Alle huidige gegevens op deze tablet (medewerkers, diensten, instellingen) worden vervangen door \"{file}\". De huidige gegevens blijven voor de zekerheid als apart bestand bewaard.",
+  "restoreConfirmBody": "Alle huidige gegevens op dit apparaat (medewerkers, diensten, instellingen) worden vervangen door \"{file}\". Maak eerst een back-up als je twijfelt.",
   "restoreConfirm": "Terugzetten",
   "restoreInvalid": "Dit bestand is geen Toko Frederik-back-up.",
-  "restoreReadyTitle": "Terugzetten klaar",
-  "restoreReadyBody": "De app sluit nu. Open hem opnieuw om de teruggezette gegevens te gebruiken.",
-  "restoreCloseApp": "App sluiten",
-  "restoreReadyBodyIos": "Sluit de app helemaal af (veeg hem weg in de appkiezer) en open hem opnieuw om de teruggezette gegevens te gebruiken.",
-  "restoreReadyOk": "OK"
+  "restoreDone": "Back-up teruggezet.",
+  "restoreFailed": "Terugzetten mislukt, er is niets veranderd: {error}"
 }

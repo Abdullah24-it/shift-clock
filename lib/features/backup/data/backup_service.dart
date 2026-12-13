@@ -1,13 +1,9 @@
-import 'dart:io';
+import 'dart:convert';
 import 'dart:typed_data';
-
-import 'package:path/path.dart' as p;
-import 'package:path_provider/path_provider.dart';
-import 'package:sqlite3/sqlite3.dart';
 
 import '../../../core/db/app_database.dart';
 
-enum RestoreError { notADatabase, wrongApp }
+enum RestoreError { notABackup, wrongApp }
 
 class RestoreException implements Exception {
   const RestoreException(this.error);
@@ -18,91 +14,107 @@ class RestoreException implements Exception {
   String toString() => 'RestoreException($error)';
 }
 
-/// Backup = a consistent copy of the whole database file.
-/// Restore is staged and applied at the next app start, so the database is
-/// never swapped while it is open.
+/// A checked backup, ready to restore.
+class BackupData {
+  const BackupData._({
+    required this.workers,
+    required this.shifts,
+    required this.breaks,
+    required this.editLogs,
+    required this.settings,
+  });
+
+  final List<Worker> workers;
+  final List<Shift> shifts;
+  final List<BreakEntry> breaks;
+  final List<ShiftEditLog> editLogs;
+  final List<Setting> settings;
+}
+
+/// Backup = all rows of all tables in one JSON file. The same format works
+/// on Android, iPad (browser), Windows and in tests, and a restore replaces
+/// the data in place, so the app never has to be restarted.
 class BackupService {
   BackupService(this._db);
 
   final AppDatabase _db;
 
-  static const _restoreSuffix = '.restore';
-  static const _requiredTables = {
-    'workers',
-    'shifts',
-    'break_entries',
-    'shift_edit_logs',
-    'settings',
-  };
+  static const _app = 'toko_frederik';
+  static const _format = 1;
 
-  /// Writes a copy of the live database to [target] (overwritten).
-  Future<File> writeBackup(File target) async {
-    if (await target.exists()) await target.delete();
-    // VACUUM INTO produces a clean, consistent copy even while in use.
-    await _db.customStatement('VACUUM INTO ?', [target.path]);
-    return target;
-  }
-
-  /// Checks that [bytes] are a database made by this app.
-  static void validate(Uint8List bytes, {required Directory tempDir}) {
-    const magic = 'SQLite format 3';
-    if (bytes.length < 100 ||
-        String.fromCharCodes(bytes.sublist(0, magic.length)) != magic) {
-      throw const RestoreException(RestoreError.notADatabase);
-    }
-    final file = File(
-      p.join(tempDir.path, 'restore_check_${bytes.length}.sqlite'),
+  /// The whole database as a backup file.
+  Future<Uint8List> export({required DateTime nowUtc}) async {
+    final data = await _db.transaction(
+      () async => {
+        'workers': await _db.select(_db.workers).get(),
+        'shifts': await _db.select(_db.shifts).get(),
+        'break_entries': await _db.select(_db.breakEntries).get(),
+        'shift_edit_logs': await _db.select(_db.shiftEditLogs).get(),
+        'settings': await _db.select(_db.settings).get(),
+      },
     );
-    file.writeAsBytesSync(bytes, flush: true);
+    final json = {
+      'app': _app,
+      'format': _format,
+      'schemaVersion': _db.schemaVersion,
+      'createdAt': nowUtc.toUtc().toIso8601String(),
+      'tables': {
+        for (final e in data.entries)
+          e.key: [for (final row in e.value) row.toJson()],
+      },
+    };
+    return Uint8List.fromList(utf8.encode(jsonEncode(json)));
+  }
+
+  /// Checks that [bytes] are a backup made by this app and reads it.
+  static BackupData parse(Uint8List bytes) {
+    final Object? json;
     try {
-      final db = sqlite3.open(file.path, mode: OpenMode.readOnly);
+      json = jsonDecode(utf8.decode(bytes));
+    } on FormatException {
+      throw const RestoreException(RestoreError.notABackup);
+    }
+    if (json is! Map<String, dynamic> || json['app'] != _app) {
+      throw const RestoreException(RestoreError.notABackup);
+    }
+    final format = json['format'];
+    final tables = json['tables'];
+    if (format is! int || format > _format || tables is! Map<String, dynamic>) {
+      throw const RestoreException(RestoreError.wrongApp);
+    }
+    List<T> rows<T>(String table, T Function(Map<String, dynamic>) fromJson) {
+      final list = tables[table];
+      if (list is! List) throw const RestoreException(RestoreError.wrongApp);
       try {
-        final tables = db
-            .select("SELECT name FROM sqlite_master WHERE type = 'table'")
-            .map((r) => r['name'] as String)
-            .toSet();
-        if (!tables.containsAll(_requiredTables)) {
-          throw const RestoreException(RestoreError.wrongApp);
-        }
-      } finally {
-        db.close();
+        return [for (final r in list) fromJson(r as Map<String, dynamic>)];
+      } catch (_) {
+        throw const RestoreException(RestoreError.wrongApp);
       }
-    } on SqliteException {
-      throw const RestoreException(RestoreError.notADatabase);
-    } finally {
-      if (file.existsSync()) file.deleteSync();
     }
+
+    return BackupData._(
+      workers: rows('workers', Worker.fromJson),
+      shifts: rows('shifts', Shift.fromJson),
+      breaks: rows('break_entries', BreakEntry.fromJson),
+      editLogs: rows('shift_edit_logs', ShiftEditLog.fromJson),
+      settings: rows('settings', Setting.fromJson),
+    );
   }
 
-  /// Validates [bytes] and places them next to the live database; they
-  /// replace it on the next start ([applyPendingRestore]).
-  static Future<void> stageRestore(Uint8List bytes) async {
-    validate(bytes, tempDir: await getTemporaryDirectory());
-    final dbFile = await _databaseFile();
-    await File('${dbFile.path}$_restoreSuffix')
-        .writeAsBytes(bytes, flush: true);
-  }
-
-  /// Called in main() before the database is opened.
-  /// The replaced database is kept as `*.before-restore` just in case.
-  static Future<bool> applyPendingRestore() async {
-    final dbFile = await _databaseFile();
-    final pending = File('${dbFile.path}$_restoreSuffix');
-    if (!await pending.exists()) return false;
-    if (await dbFile.exists()) {
-      await dbFile.rename('${dbFile.path}.before-restore');
-    }
-    for (final suffix in ['-wal', '-shm', '-journal']) {
-      final f = File('${dbFile.path}$suffix');
-      if (await f.exists()) await f.delete();
-    }
-    await pending.rename(dbFile.path);
-    return true;
-  }
-
-  /// Same location drift_flutter uses for `driftDatabase(name: ...)`.
-  static Future<File> _databaseFile() async {
-    final dir = await getApplicationDocumentsDirectory();
-    return File(p.join(dir.path, '$databaseName.sqlite'));
-  }
+  /// Replaces all data with [backup] in one transaction: if anything fails,
+  /// the current data stays untouched.
+  Future<void> restore(BackupData backup) => _db.transaction(() async {
+    await _db.delete(_db.breakEntries).go();
+    await _db.delete(_db.shiftEditLogs).go();
+    await _db.delete(_db.shifts).go();
+    await _db.delete(_db.workers).go();
+    await _db.delete(_db.settings).go();
+    await _db.batch((b) {
+      b.insertAll(_db.workers, backup.workers);
+      b.insertAll(_db.shifts, backup.shifts);
+      b.insertAll(_db.breakEntries, backup.breaks);
+      b.insertAll(_db.shiftEditLogs, backup.editLogs);
+      b.insertAll(_db.settings, backup.settings);
+    });
+  });
 }

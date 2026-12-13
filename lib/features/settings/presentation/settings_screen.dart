@@ -152,7 +152,7 @@ class SettingsScreen extends ConsumerWidget {
                 OutlinedButton.icon(
                   icon: const Icon(Icons.settings_backup_restore),
                   label: Text(l.restoreButton),
-                  onPressed: () => restoreBackup(context),
+                  onPressed: () => restoreBackup(context, ref),
                 ),
               ],
             ),
