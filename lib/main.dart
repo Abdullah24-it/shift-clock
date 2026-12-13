@@ -17,7 +17,7 @@ Future<void> main() async {
   runApp(
     ProviderScope(
       overrides: [databaseProvider.overrideWithValue(AppDatabase.open())],
-      child: const TokoFrederikApp(),
+      child: const ShiftClockApp(),
     ),
   );
 }

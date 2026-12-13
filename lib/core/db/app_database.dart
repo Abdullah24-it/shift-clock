@@ -5,13 +5,13 @@ import 'tables.dart';
 
 part 'app_database.g.dart';
 
-const databaseName = 'toko_frederik';
+const databaseName = 'shift_clock';
 
 @DriftDatabase(tables: [Workers, Shifts, BreakEntries, ShiftEditLogs, Settings])
 class AppDatabase extends _$AppDatabase {
   AppDatabase(super.executor);
 
-  /// The on-device database: app documents dir / toko_frederik.sqlite, or
+  /// The on-device database: app documents dir / shift_clock.sqlite, or
   /// in a browser the site's own storage (OPFS / IndexedDB). The web build
   /// needs web/sqlite3.wasm and web/drift_worker.js (see README).
   factory AppDatabase.open() => AppDatabase(

@@ -1205,7 +1205,7 @@ abstract class AppLocalizations {
   /// No description provided for @restoreInvalid.
   ///
   /// In en, this message translates to:
-  /// **'This file is not a Toko Frederik backup.'**
+  /// **'This file is not a ShiftClock backup.'**
   String get restoreInvalid;
 
   /// No description provided for @restoreDone.

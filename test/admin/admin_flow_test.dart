@@ -3,13 +3,13 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:intl/date_symbol_data_local.dart';
-import 'package:toko_frederik_clock/core/db/app_database.dart';
-import 'package:toko_frederik_clock/core/providers.dart';
-import 'package:toko_frederik_clock/core/time/amsterdam.dart';
-import 'package:toko_frederik_clock/core/time/clock.dart';
-import 'package:toko_frederik_clock/features/admin/presentation/admin_shell.dart';
-import 'package:toko_frederik_clock/features/demo/demo_seed.dart';
-import 'package:toko_frederik_clock/l10n/app_localizations.dart';
+import 'package:shift_clock/core/db/app_database.dart';
+import 'package:shift_clock/core/providers.dart';
+import 'package:shift_clock/core/time/amsterdam.dart';
+import 'package:shift_clock/core/time/clock.dart';
+import 'package:shift_clock/features/admin/presentation/admin_shell.dart';
+import 'package:shift_clock/features/demo/demo_seed.dart';
+import 'package:shift_clock/l10n/app_localizations.dart';
 
 import '../helpers.dart';
 

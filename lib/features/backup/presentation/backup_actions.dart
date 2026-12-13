@@ -21,7 +21,7 @@ Future<void> makeBackup(BuildContext context, WidgetRef ref) async {
   final local = Amsterdam.toLocal(now);
   String two(int v) => v.toString().padLeft(2, '0');
   final name =
-      'toko_frederik_backup_${local.year}-${two(local.month)}-${two(local.day)}'
+      'shiftclock_backup_${local.year}-${two(local.month)}-${two(local.day)}'
       '_${two(local.hour)}${two(local.minute)}.json';
   try {
     final bytes = await BackupService(

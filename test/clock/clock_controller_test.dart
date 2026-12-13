@@ -1,14 +1,14 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:toko_frederik_clock/core/db/app_database.dart';
-import 'package:toko_frederik_clock/core/providers.dart';
-import 'package:toko_frederik_clock/core/security/attempt_guard.dart';
-import 'package:toko_frederik_clock/core/time/amsterdam.dart';
-import 'package:toko_frederik_clock/core/time/clock.dart';
-import 'package:toko_frederik_clock/features/clock/data/clock_service.dart';
-import 'package:toko_frederik_clock/features/clock/presentation/clock_controller.dart';
-import 'package:toko_frederik_clock/features/demo/demo_seed.dart';
-import 'package:toko_frederik_clock/features/workers/data/worker_repository.dart';
+import 'package:shift_clock/core/db/app_database.dart';
+import 'package:shift_clock/core/providers.dart';
+import 'package:shift_clock/core/security/attempt_guard.dart';
+import 'package:shift_clock/core/time/amsterdam.dart';
+import 'package:shift_clock/core/time/clock.dart';
+import 'package:shift_clock/features/clock/data/clock_service.dart';
+import 'package:shift_clock/features/clock/presentation/clock_controller.dart';
+import 'package:shift_clock/features/demo/demo_seed.dart';
+import 'package:shift_clock/features/workers/data/worker_repository.dart';
 
 import '../helpers.dart';
 

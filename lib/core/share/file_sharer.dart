@@ -63,7 +63,7 @@ abstract final class FileSharer {
     return Rect.fromCenter(center: center, width: 1, height: 1);
   }
 
-  /// "Toko Frederik" -> "Toko_Frederik", safe for file names.
+  /// "Café de Hoek" -> "Caf_de_Hoek", safe for file names.
   static String safeName(String s) {
     final cleaned = s.trim().replaceAll(RegExp(r'[^A-Za-z0-9]+'), '_');
     return cleaned.isEmpty ? 'export' : cleaned;

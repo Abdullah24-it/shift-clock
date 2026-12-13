@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import 'core/app_info.dart';
 import 'core/kiosk/kiosk_mode.dart';
 import 'core/providers.dart';
 import 'features/admin/presentation/admin_shell.dart';
@@ -10,14 +11,14 @@ import 'l10n/app_localizations.dart';
 /// Set with --dart-define=APP_ENV=staging for test builds (see README).
 const appEnv = String.fromEnvironment('APP_ENV', defaultValue: 'production');
 
-class TokoFrederikApp extends ConsumerWidget {
-  const TokoFrederikApp({super.key});
+class ShiftClockApp extends ConsumerWidget {
+  const ShiftClockApp({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final localeCode = ref.watch(settingsProvider).value?.localeCode ?? 'nl';
     return MaterialApp(
-      title: 'Toko Frederik',
+      title: appName,
       debugShowCheckedModeBanner: false,
       locale: Locale(localeCode),
       supportedLocales: AppLocalizations.supportedLocales,

@@ -39,7 +39,7 @@ class BackupService {
 
   final AppDatabase _db;
 
-  static const _app = 'toko_frederik';
+  static const _app = 'shift_clock';
   static const _format = 1;
 
   /// The whole database as a backup file.

@@ -13,13 +13,13 @@ val keystoreProperties = Properties().apply {
     if (file.exists()) file.inputStream().use { load(it) }
 }
 
-// Staging builds (TOKO_STAGING=true, set by CI on the staging branch) get
+// Staging builds (STAGING_BUILD=true, set by CI on the staging branch) get
 // their own app id and name, so they install next to the real app with
 // their own data.
-val isStaging = System.getenv("TOKO_STAGING") == "true"
+val isStaging = System.getenv("STAGING_BUILD") == "true"
 
 android {
-    namespace = "nl.tokofrederik.toko_frederik_clock"
+    namespace = "nl.shiftclock.app"
     compileSdk = flutter.compileSdkVersion
     ndkVersion = flutter.ndkVersion
 
@@ -29,7 +29,7 @@ android {
     }
 
     defaultConfig {
-        applicationId = "nl.tokofrederik.toko_frederik_clock"
+        applicationId = "nl.shiftclock.app"
         // You can update the following values to match your application needs.
         // For more information, see: https://flutter.dev/to/review-gradle-config.
         minSdk = flutter.minSdkVersion
@@ -43,7 +43,7 @@ android {
 
         if (isStaging) applicationIdSuffix = ".staging"
         manifestPlaceholders["appLabel"] =
-            if (isStaging) "Toko Frederik (staging)" else "Toko Frederik"
+            if (isStaging) "ShiftClock (staging)" else "ShiftClock"
     }
 
     signingConfigs {

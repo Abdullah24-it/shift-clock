@@ -1,7 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:toko_frederik_clock/core/time/amsterdam.dart';
-import 'package:toko_frederik_clock/features/attendance/domain/attention_rules.dart';
-import 'package:toko_frederik_clock/features/attendance/domain/shift_with_breaks.dart';
+import 'package:shift_clock/core/time/amsterdam.dart';
+import 'package:shift_clock/features/attendance/domain/attention_rules.dart';
+import 'package:shift_clock/features/attendance/domain/shift_with_breaks.dart';
 
 import '../helpers.dart';
 

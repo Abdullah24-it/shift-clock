@@ -1,8 +1,8 @@
 import 'package:drift/drift.dart';
 import 'package:drift/native.dart';
-import 'package:toko_frederik_clock/core/db/app_database.dart';
-import 'package:toko_frederik_clock/core/time/amsterdam.dart';
-import 'package:toko_frederik_clock/features/attendance/domain/shift_with_breaks.dart';
+import 'package:shift_clock/core/db/app_database.dart';
+import 'package:shift_clock/core/time/amsterdam.dart';
+import 'package:shift_clock/features/attendance/domain/shift_with_breaks.dart';
 
 AppDatabase memoryDatabase() {
   driftRuntimeOptions.dontWarnAboutMultipleDatabases = true;

@@ -184,7 +184,7 @@
   "restoreConfirmTitle": "Deze back-up terugzetten?",
   "restoreConfirmBody": "Alle huidige gegevens op dit apparaat (medewerkers, diensten, instellingen) worden vervangen door \"{file}\". Maak eerst een back-up als je twijfelt.",
   "restoreConfirm": "Terugzetten",
-  "restoreInvalid": "Dit bestand is geen Toko Frederik-back-up.",
+  "restoreInvalid": "Dit bestand is geen ShiftClock-back-up.",
   "restoreDone": "Back-up teruggezet.",
   "restoreFailed": "Terugzetten mislukt, er is niets veranderd: {error}"
 }

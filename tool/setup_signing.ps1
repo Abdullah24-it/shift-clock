@@ -10,7 +10,7 @@
 
 $ErrorActionPreference = 'Stop'
 $projectRoot = Split-Path $PSScriptRoot -Parent
-$keystore = Join-Path $HOME 'toko-frederik-upload.jks'
+$keystore = Join-Path $HOME 'shiftclock-upload.jks'
 $alias = 'upload'
 
 if (Test-Path $keystore) {
@@ -30,7 +30,7 @@ if (-not (Test-Path $keystore)) {
     & $keytool -genkeypair -keystore $keystore -alias $alias `
         -keyalg RSA -keysize 2048 -validity 10000 `
         -storepass $password -keypass $password `
-        -dname 'CN=Toko Frederik, O=Toko Frederik, C=NL'
+        -dname 'CN=ShiftClock, O=ShiftClock, C=NL'
     if ($LASTEXITCODE -ne 0) { throw 'keytool failed.' }
     Write-Host "Created key: $keystore"
 }

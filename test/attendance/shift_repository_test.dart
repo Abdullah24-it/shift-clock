@@ -1,13 +1,13 @@
 import 'dart:convert';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:toko_frederik_clock/core/db/app_database.dart';
-import 'package:toko_frederik_clock/core/time/amsterdam.dart';
-import 'package:toko_frederik_clock/core/time/clock.dart';
-import 'package:toko_frederik_clock/features/attendance/data/shift_repository.dart';
-import 'package:toko_frederik_clock/features/attendance/domain/attention_rules.dart';
-import 'package:toko_frederik_clock/features/attendance/domain/shift_validator.dart';
-import 'package:toko_frederik_clock/features/workers/data/worker_repository.dart';
+import 'package:shift_clock/core/db/app_database.dart';
+import 'package:shift_clock/core/time/amsterdam.dart';
+import 'package:shift_clock/core/time/clock.dart';
+import 'package:shift_clock/features/attendance/data/shift_repository.dart';
+import 'package:shift_clock/features/attendance/domain/attention_rules.dart';
+import 'package:shift_clock/features/attendance/domain/shift_validator.dart';
+import 'package:shift_clock/features/workers/data/worker_repository.dart';
 
 import '../helpers.dart';
 

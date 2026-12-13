@@ -1,0 +1,66 @@
+# Test build from the staging branch: Android app "ShiftClock (staging)"
+# (own app id and data, STAGING ribbon), published as the pre-release
+# "staging", replaced on every push so the download link stays the same.
+# Skipped with a warning until the signing key exists (tool/setup_signing.ps1).
+name: Staging
+
+on:
+  push:
+    branches: [staging]
+
+permissions:
+  contents: write
+
+concurrency:
+  group: staging
+  cancel-in-progress: true
+
+jobs:
+  android:
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up signing key
+        id: signing
+        env:
+          KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+        run: bash .github/scripts/android_signing.sh
+
+      - uses: actions/setup-java@v4
+        if: steps.signing.outputs.ready == 'true'
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - uses: subosito/flutter-action@v2
+        if: steps.signing.outputs.ready == 'true'
+        with:
+          flutter-version: 3.47.5
+          channel: stable
+          cache: true
+
+      - name: Build and publish staging APK
+        if: steps.signing.outputs.ready == 'true'
+        env:
+          STAGING_BUILD: 'true'
+        run: |
+          VERSION=$(grep -E '^version:' pubspec.yaml | sed -E 's/version: *([^+ ]+).*/\1/')
+          FILE="shiftclock-staging-$VERSION-${{ github.run_number }}.apk"
+          flutter pub get
+          flutter test
+          flutter build apk --release \
+            --build-name "$VERSION" \
+            --build-number "${{ github.run_number }}" \
+            --dart-define=APP_ENV=staging
+          mv build/app/outputs/flutter-apk/app-release.apk "$FILE"
+          gh release delete staging --cleanup-tag --yes 2>/dev/null || true
+          gh release create staging "$FILE" \
+            --target "$GITHUB_SHA" \
+            --prerelease \
+            --title "Staging build #${{ github.run_number }}" \
+            --notes "Test app from the staging branch (commit ${GITHUB_SHA::7}). Installs next to the real app, with its own data."

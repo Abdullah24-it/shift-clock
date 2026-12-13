@@ -2,12 +2,12 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:intl/date_symbol_data_local.dart';
-import 'package:toko_frederik_clock/app.dart';
-import 'package:toko_frederik_clock/core/db/app_database.dart';
-import 'package:toko_frederik_clock/core/providers.dart';
-import 'package:toko_frederik_clock/core/time/amsterdam.dart';
-import 'package:toko_frederik_clock/core/time/clock.dart';
-import 'package:toko_frederik_clock/features/workers/data/worker_repository.dart';
+import 'package:shift_clock/app.dart';
+import 'package:shift_clock/core/db/app_database.dart';
+import 'package:shift_clock/core/providers.dart';
+import 'package:shift_clock/core/time/amsterdam.dart';
+import 'package:shift_clock/core/time/clock.dart';
+import 'package:shift_clock/features/workers/data/worker_repository.dart';
 
 import '../helpers.dart';
 
@@ -37,7 +37,7 @@ void main() {
           databaseProvider.overrideWithValue(db),
           clockProvider.overrideWithValue(clock),
         ],
-        child: const TokoFrederikApp(),
+        child: const ShiftClockApp(),
       ),
     );
     await tester.pumpAndSettle();
@@ -65,7 +65,7 @@ void main() {
     testWidgets('clock in flow in Dutch ($name)', (tester) async {
       await pumpApp(tester, size);
 
-      expect(find.text('Toko Frederik'), findsOneWidget);
+      expect(find.text('ShiftClock'), findsOneWidget);
       expect(find.text('09:05:00'), findsOneWidget);
       expect(find.text('dinsdag 10 maart 2026'), findsOneWidget);
       expect(find.text('Voer je persoonlijke code in'), findsOneWidget);

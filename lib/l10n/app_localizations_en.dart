@@ -614,7 +614,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get restoreConfirm => 'Restore';
 
   @override
-  String get restoreInvalid => 'This file is not a Toko Frederik backup.';
+  String get restoreInvalid => 'This file is not a ShiftClock backup.';
 
   @override
   String get restoreDone => 'Backup restored.';

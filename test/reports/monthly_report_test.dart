@@ -5,17 +5,17 @@ import 'package:excel/excel.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:intl/date_symbol_data_local.dart';
-import 'package:toko_frederik_clock/core/db/app_database.dart';
-import 'package:toko_frederik_clock/core/time/amsterdam.dart';
-import 'package:toko_frederik_clock/features/attendance/domain/shift_with_breaks.dart';
-import 'package:toko_frederik_clock/features/backup/data/backup_service.dart';
-import 'package:toko_frederik_clock/features/demo/demo_seed.dart';
-import 'package:toko_frederik_clock/features/reports/domain/monthly_report.dart';
-import 'package:toko_frederik_clock/features/reports/export/pdf_exporter.dart';
-import 'package:toko_frederik_clock/features/reports/export/report_text.dart';
-import 'package:toko_frederik_clock/features/reports/export/xlsx_exporter.dart';
-import 'package:toko_frederik_clock/features/settings/data/settings_repository.dart';
-import 'package:toko_frederik_clock/l10n/app_localizations.dart';
+import 'package:shift_clock/core/db/app_database.dart';
+import 'package:shift_clock/core/time/amsterdam.dart';
+import 'package:shift_clock/features/attendance/domain/shift_with_breaks.dart';
+import 'package:shift_clock/features/backup/data/backup_service.dart';
+import 'package:shift_clock/features/demo/demo_seed.dart';
+import 'package:shift_clock/features/reports/domain/monthly_report.dart';
+import 'package:shift_clock/features/reports/export/pdf_exporter.dart';
+import 'package:shift_clock/features/reports/export/report_text.dart';
+import 'package:shift_clock/features/reports/export/xlsx_exporter.dart';
+import 'package:shift_clock/features/settings/data/settings_repository.dart';
+import 'package:shift_clock/l10n/app_localizations.dart';
 
 import '../helpers.dart';
 
@@ -196,7 +196,7 @@ void main() {
       expect(
         () => BackupService.parse(
           Uint8List.fromList(
-            utf8.encode('{"app": "toko_frederik", "format": 1, "tables": {}}'),
+            utf8.encode('{"app": "shift_clock", "format": 1, "tables": {}}'),
           ),
         ),
         throwsA(isA<RestoreException>()),

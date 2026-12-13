@@ -89,13 +89,13 @@ BEGIN
     BEGIN
         BLOCK "040904e4"
         BEGIN
-            VALUE "CompanyName", "nl.tokofrederik" "\0"
-            VALUE "FileDescription", "toko_frederik_clock" "\0"
+            VALUE "CompanyName", "ShiftClock" "\0"
+            VALUE "FileDescription", "ShiftClock" "\0"
             VALUE "FileVersion", VERSION_AS_STRING "\0"
-            VALUE "InternalName", "toko_frederik_clock" "\0"
-            VALUE "LegalCopyright", "Copyright (C) 2026 nl.tokofrederik. All rights reserved." "\0"
-            VALUE "OriginalFilename", "toko_frederik_clock.exe" "\0"
-            VALUE "ProductName", "toko_frederik_clock" "\0"
+            VALUE "InternalName", "shift_clock" "\0"
+            VALUE "LegalCopyright", "Copyright (C) 2026 ShiftClock. All rights reserved." "\0"
+            VALUE "OriginalFilename", "shift_clock.exe" "\0"
+            VALUE "ProductName", "ShiftClock" "\0"
             VALUE "ProductVersion", VERSION_AS_STRING "\0"
         END
     END

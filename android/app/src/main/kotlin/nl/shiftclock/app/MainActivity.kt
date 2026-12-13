@@ -1,4 +1,4 @@
-package nl.tokofrederik.toko_frederik_clock
+package nl.shiftclock.app
 
 import io.flutter.embedding.android.FlutterActivity
 

@@ -617,7 +617,7 @@ class AppLocalizationsNl extends AppLocalizations {
   String get restoreConfirm => 'Terugzetten';
 
   @override
-  String get restoreInvalid => 'Dit bestand is geen Toko Frederik-back-up.';
+  String get restoreInvalid => 'Dit bestand is geen ShiftClock-back-up.';
 
   @override
   String get restoreDone => 'Back-up teruggezet.';

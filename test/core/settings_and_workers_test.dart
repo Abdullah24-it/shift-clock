@@ -1,10 +1,10 @@
 import 'dart:math';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:toko_frederik_clock/core/db/app_database.dart';
-import 'package:toko_frederik_clock/core/security/pin_hasher.dart';
-import 'package:toko_frederik_clock/features/settings/data/settings_repository.dart';
-import 'package:toko_frederik_clock/features/workers/data/worker_repository.dart';
+import 'package:shift_clock/core/db/app_database.dart';
+import 'package:shift_clock/core/security/pin_hasher.dart';
+import 'package:shift_clock/features/settings/data/settings_repository.dart';
+import 'package:shift_clock/features/workers/data/worker_repository.dart';
 
 import '../helpers.dart';
 
@@ -40,16 +40,16 @@ void main() {
   test('settings defaults and updates', () async {
     final settings = SettingsRepository(db);
     var s = await settings.load();
-    expect(s.restaurantName, 'Toko Frederik');
+    expect(s.restaurantName, 'ShiftClock');
     expect(s.localeCode, 'nl');
     expect(s.roundingMinutes, 0);
     expect(s.limits.maxOpenShift, const Duration(hours: 12));
 
-    await settings.setRestaurantName('  Toko Frederik Utrecht ');
+    await settings.setRestaurantName('  Cafe de Hoek Utrecht ');
     await settings.setLocale('en');
     await settings.setRoundingMinutes(15);
     s = await settings.load();
-    expect(s.restaurantName, 'Toko Frederik Utrecht');
+    expect(s.restaurantName, 'Cafe de Hoek Utrecht');
     expect(s.localeCode, 'en');
     expect(s.roundingMinutes, 15);
     expect(() => settings.setRoundingMinutes(7), throwsArgumentError);

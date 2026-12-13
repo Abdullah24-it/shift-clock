@@ -1,11 +1,11 @@
 {
-    "name": "Toko Frederik",
-    "short_name": "Toko Frederik",
+    "name": "ShiftClock",
+    "short_name": "ShiftClock",
     "start_url": ".",
     "display": "standalone",
     "background_color": "#FFF8F6",
     "theme_color": "#8B3A1E",
-    "description": "Clock in/out and breaks for Toko Frederik.",
+    "description": "Clock in/out and breaks for restaurant staff.",
     "orientation": "any",
     "prefer_related_applications": false,
     "icons": [

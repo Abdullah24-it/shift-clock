@@ -1,3 +1,4 @@
+import '../../../core/app_info.dart';
 import '../../../core/db/app_database.dart';
 import '../../../core/security/pin_hasher.dart';
 import '../../attendance/domain/attention_rules.dart';
@@ -18,7 +19,7 @@ const supportedLocales = ['nl', 'en'];
 
 class AppSettings {
   const AppSettings({
-    this.restaurantName = 'Toko Frederik',
+    this.restaurantName = appName,
     this.localeCode = 'nl',
     this.roundingMinutes = 0,
     this.limits = const AttentionLimits(),
