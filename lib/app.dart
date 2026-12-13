@@ -6,6 +6,9 @@ import 'features/admin/presentation/admin_shell.dart';
 import 'features/clock/presentation/clock_screen.dart';
 import 'l10n/app_localizations.dart';
 
+/// Set with --dart-define=APP_ENV=staging for test builds (see README).
+const appEnv = String.fromEnvironment('APP_ENV', defaultValue: 'production');
+
 class TokoFrederikApp extends ConsumerWidget {
   const TokoFrederikApp({super.key});
 
@@ -20,11 +23,22 @@ class TokoFrederikApp extends ConsumerWidget {
       localizationsDelegates: AppLocalizations.localizationsDelegates,
       theme: _theme(),
       // Any touch counts as activity for the admin auto-lock.
-      builder: (context, child) => Listener(
-        behavior: HitTestBehavior.translucent,
-        onPointerDown: (_) => ref.read(activityTrackerProvider).touch(),
-        child: child,
-      ),
+      builder: (context, child) {
+        final app = Listener(
+          behavior: HitTestBehavior.translucent,
+          onPointerDown: (_) => ref.read(activityTrackerProvider).touch(),
+          child: child,
+        );
+        if (appEnv != 'staging') return app;
+        // Paint-only ribbon so nobody mistakes the test app for the real one.
+        return Banner(
+          message: 'STAGING',
+          location: BannerLocation.bottomStart,
+          textDirection: TextDirection.ltr,
+          layoutDirection: TextDirection.ltr,
+          child: app,
+        );
+      },
       home: const ClockScreen(),
     );
   }

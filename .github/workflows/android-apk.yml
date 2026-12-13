@@ -1,0 +1,118 @@
+# Builds a signed APK on every push to staging or production.
+#
+#   staging    -> test app "Toko Frederik (staging)" (own app id and data,
+#                 STAGING ribbon), published as the pre-release "staging"
+#                 (replaced on every push, so the download link stays the same).
+#   production -> the real app, published as release v<version> where the
+#                 version comes from pubspec.yaml. Bump it before merging
+#                 into production; an existing version is never overwritten.
+#
+# Needs the signing secrets set by tool/setup_signing.ps1 (see README).
+name: Android APK
+
+on:
+  push:
+    branches: [staging, production]
+
+permissions:
+  contents: write
+
+concurrency:
+  group: apk-${{ github.ref_name }}
+  cancel-in-progress: true
+
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+      IS_STAGING: ${{ github.ref_name == 'staging' }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Read version
+        id: version
+        run: |
+          VERSION=$(grep -E '^version:' pubspec.yaml | sed -E 's/version: *([^+ ]+).*/\1/')
+          echo "name=$VERSION" >> "$GITHUB_OUTPUT"
+          if [ "$IS_STAGING" = "true" ]; then
+            echo "tag=staging" >> "$GITHUB_OUTPUT"
+            echo "file=toko-frederik-staging-$VERSION-${{ github.run_number }}.apk" >> "$GITHUB_OUTPUT"
+          else
+            echo "tag=v$VERSION" >> "$GITHUB_OUTPUT"
+            echo "file=toko-frederik-$VERSION.apk" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Refuse to overwrite a production release
+        if: env.IS_STAGING != 'true'
+        run: |
+          if gh release view "${{ steps.version.outputs.tag }}" >/dev/null 2>&1; then
+            echo "::error::Release ${{ steps.version.outputs.tag }} already exists. Bump 'version:' in pubspec.yaml."
+            exit 1
+          fi
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: 3.47.5
+          channel: stable
+          cache: true
+
+      - run: flutter pub get
+      - run: flutter analyze
+      - run: flutter test
+
+      # Every update must be signed with the same key, otherwise Android
+      # refuses to install it over the previous version.
+      - name: Set up signing key
+        env:
+          KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+        run: |
+          if [ -z "$KEYSTORE_BASE64" ] || [ -z "$KEYSTORE_PASSWORD" ] || [ -z "$KEY_ALIAS" ]; then
+            echo "::error::Signing secrets are missing. Run tool/setup_signing.ps1 once (see README)."
+            exit 1
+          fi
+          echo "$KEYSTORE_BASE64" | base64 -d > android/app/upload-keystore.jks
+          {
+            echo "storeFile=upload-keystore.jks"
+            echo "storePassword=$KEYSTORE_PASSWORD"
+            echo "keyPassword=$KEYSTORE_PASSWORD"
+            echo "keyAlias=$KEY_ALIAS"
+          } > android/key.properties
+
+      - name: Build APK
+        env:
+          TOKO_STAGING: ${{ env.IS_STAGING }}
+        run: |
+          APP_ENV=production
+          [ "$IS_STAGING" = "true" ] && APP_ENV=staging
+          flutter build apk --release \
+            --build-name "${{ steps.version.outputs.name }}" \
+            --build-number "${{ github.run_number }}" \
+            --dart-define=APP_ENV=$APP_ENV
+          mv build/app/outputs/flutter-apk/app-release.apk "${{ steps.version.outputs.file }}"
+
+      - name: Publish staging pre-release
+        if: env.IS_STAGING == 'true'
+        run: |
+          gh release delete staging --cleanup-tag --yes 2>/dev/null || true
+          gh release create staging "${{ steps.version.outputs.file }}" \
+            --target "$GITHUB_SHA" \
+            --prerelease \
+            --title "Staging build #${{ github.run_number }}" \
+            --notes "Test app from the staging branch (commit ${GITHUB_SHA::7}). Installs next to the real app, with its own data."
+
+      - name: Publish production release
+        if: env.IS_STAGING != 'true'
+        run: |
+          gh release create "${{ steps.version.outputs.tag }}" "${{ steps.version.outputs.file }}" \
+            --target "$GITHUB_SHA" \
+            --title "Toko Frederik ${{ steps.version.outputs.tag }}" \
+            --generate-notes \
+            --latest

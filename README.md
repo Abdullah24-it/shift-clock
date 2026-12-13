@@ -52,9 +52,14 @@ flutter gen-l10n              # lib/l10n/app_localizations*.dart
 > `android/gradle.properties` is required (already set).
 
 ## Release APK for the tablet
-Releases are built by GitHub Actions (`.github/workflows/release.yml`): it runs the tests,
-builds a signed APK and attaches it to a GitHub Release. Every push to `main` also runs the
-tests (`ci.yml`).
+Branches: `develop` (daily work) → `staging` (test on the tablet) → `production` (the real
+app). `main` mirrors the latest stable state. Every push to any of them runs the tests (`ci.yml`).
+Pushes to `staging` and `production` also build a signed APK (`android-apk.yml`):
+
+| Branch | App on the tablet | Published as |
+|---|---|---|
+| `staging` | **Toko Frederik (staging)**, own data, STAGING ribbon; installs next to the real app | pre-release `staging`, replaced on every push (same download link) |
+| `production` | **Toko Frederik** | release `v<version>` (version from `pubspec.yaml`) |
 
 1. **Once:** create the signing key and store it as GitHub secrets:
    ```powershell
@@ -65,15 +70,14 @@ tests (`ci.yml`).
    the git-ignored `android/key.properties` for local release builds.
    **Back up the .jks file and the password**: every update must be signed with the same key,
    otherwise the tablet refuses to install it over the old app.
-2. **Each release:** bump nothing by hand, just tag a version and push the tag:
-   ```powershell
-   git tag v1.0.0
-   git push origin v1.0.0
-   ```
-   The version name comes from the tag, the build number from the workflow run.
-3. **On the tablet:** open the Release on GitHub, download `toko-frederik-<version>.apk`, open
-   it (allow "install unknown apps" for the browser/file manager). Updates install over the
-   old version and keep all data.
+2. **Test a change:** merge `develop` into `staging` and push. Install the APK from the
+   `staging` pre-release on GitHub.
+3. **Release:** raise `version:` in `pubspec.yaml` (e.g. `1.0.0+1` → `1.0.1+1`; the build number
+   after `+` is set by the workflow), merge into `production` and push. An existing version is
+   never overwritten: the build stops and asks you to raise the version.
+4. **On the tablet:** open the release on GitHub, download the APK and open it (allow "install
+   unknown apps" for the browser/file manager). Updates install over the old version and keep
+   all data.
 
 Local release build (uses `android/key.properties`, or the debug key if it is missing):
 ```powershell

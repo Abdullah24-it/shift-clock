@@ -13,6 +13,11 @@ val keystoreProperties = Properties().apply {
     if (file.exists()) file.inputStream().use { load(it) }
 }
 
+// Staging builds (TOKO_STAGING=true, set by CI on the staging branch) get
+// their own app id and name, so they install next to the real app with
+// their own data.
+val isStaging = System.getenv("TOKO_STAGING") == "true"
+
 android {
     namespace = "nl.tokofrederik.toko_frederik_clock"
     compileSdk = flutter.compileSdkVersion
@@ -35,6 +40,10 @@ android {
         // flag during build.
         versionCode = flutter.versionCode
         versionName = flutter.versionName
+
+        if (isStaging) applicationIdSuffix = ".staging"
+        manifestPlaceholders["appLabel"] =
+            if (isStaging) "Toko Frederik (staging)" else "Toko Frederik"
     }
 
     signingConfigs {
