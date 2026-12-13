@@ -1,7 +1,7 @@
 // Offline support for the web app (iPad home screen / desktop browser).
 // Network first, so an online device always gets the latest version; when
 // the network is unavailable the last cached copy of each file is used.
-const CACHE = 'shiftclock-v2';
+const CACHE = 'shiftclock-v3';
 
 self.addEventListener('install', () => self.skipWaiting());
 self.addEventListener('activate', (event) => event.waitUntil(self.clients.claim()));
