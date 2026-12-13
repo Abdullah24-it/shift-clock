@@ -147,6 +147,7 @@ jobs:
           merge-multiple: true
       - name: Publish GitHub Release
         run: |
+          rm -f dist/artifact.tar  # the Pages upload, not a download for users
           VERSION="${{ needs.check.outputs.version }}"
           OWNER=$(echo "${{ github.repository_owner }}" | tr '[:upper:]' '[:lower:]')
           URL="https://$OWNER.github.io/${{ github.event.repository.name }}/"
