@@ -3,19 +3,39 @@ import 'dart:typed_data';
 import 'package:pdf/pdf.dart';
 import 'package:pdf/widgets.dart' as pw;
 
+import '../../../core/format/duration_format.dart';
 import '../domain/monthly_report.dart';
 import 'report_text.dart';
 
-/// Printable A4 list for the bookkeeper: each worker's name and the hours
-/// to pay, plus the total. The day-by-day detail is in the Excel export.
+/// Printable A4 report. Page 1 is the overview for the bookkeeper: per
+/// worker the total time, the breaks deducted and the hours to pay. After
+/// that, every worker gets a page with each day. Workers without hours this
+/// month (no shifts at all) are left out.
 abstract final class PdfExporter {
-  /// Name and paid hours of every worker who has hours this month, then the
-  /// total.
-  static List<List<String>> rows(MonthlyReport r, ReportText t) => [
-    for (final w in r.workers)
-      if (w.paid > Duration.zero) [w.worker.name, t.hours(w.paid)],
-    [t.l.reportTotal, t.hours(r.paidTotal)],
-  ];
+  static Iterable<WorkerMonth> _withHours(MonthlyReport r) =>
+      r.workers.where((w) => w.lines.isNotEmpty);
+
+  /// Overview rows: name, total time, breaks, paid hours; then the totals.
+  static List<List<String>> rows(MonthlyReport r, ReportText t) {
+    final workers = _withHours(r).toList();
+    Duration sum(Duration Function(WorkerMonth) f) =>
+        workers.fold(Duration.zero, (a, w) => a + f(w));
+    return [
+      for (final w in workers)
+        [
+          w.worker.name,
+          formatHhMm(w.total),
+          formatHhMm(w.breaks),
+          t.hours(w.paid),
+        ],
+      [
+        t.l.reportTotal,
+        formatHhMm(sum((w) => w.total)),
+        formatHhMm(sum((w) => w.breaks)),
+        t.hours(r.paidTotal),
+      ],
+    ];
+  }
 
   static Future<Uint8List> build(MonthlyReport r, ReportText t) {
     final l = t.l;
@@ -75,7 +95,53 @@ abstract final class PdfExporter {
               style: small.copyWith(color: PdfColors.red800),
             ),
           pw.SizedBox(height: 12),
-          table([l.colWorker, l.reportPaidDecimal], rows(r, t)),
+          table([
+            l.colWorker,
+            l.reportTotalTime,
+            l.reportBreakDeducted,
+            l.reportPaidDecimal,
+          ], rows(r, t)),
+          for (final w in _withHours(r)) ...[
+            pw.NewPage(),
+            pw.Text(
+              _safe(
+                '${w.worker.name} - ${l.colPaid}: ${formatHhMm(w.paid)} '
+                '(${t.hours(w.paid)})',
+              ),
+              style: header.copyWith(fontSize: 13),
+            ),
+            pw.SizedBox(height: 6),
+            table(
+              [
+                l.colDate,
+                l.colIn,
+                l.colOut,
+                l.editorBreaks,
+                l.colTotal,
+                l.colBreak,
+                l.colPaid,
+                l.reportRemark,
+              ],
+              [
+                for (final line in w.lines)
+                  () {
+                    final totals = line.counted
+                        ? line.evaluation.totals
+                        : null;
+                    return [
+                      t.date(line),
+                      t.clockIn(line),
+                      t.clockOut(line),
+                      t.breaks(line),
+                      totals == null ? '' : formatHhMm(totals.total),
+                      totals == null ? '' : formatHhMm(totals.breaks),
+                      totals == null ? '' : formatHhMm(totals.paid),
+                      t.remark(line),
+                    ];
+                  }(),
+              ],
+            ),
+          ],
         ],
       ),
     );

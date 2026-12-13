@@ -6,6 +6,7 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:intl/date_symbol_data_local.dart';
 import 'package:shift_clock/core/db/app_database.dart';
+import 'package:shift_clock/core/format/duration_format.dart';
 import 'package:shift_clock/core/time/amsterdam.dart';
 import 'package:shift_clock/features/attendance/domain/shift_with_breaks.dart';
 import 'package:shift_clock/features/backup/data/backup_service.dart';
@@ -152,17 +153,21 @@ void main() {
       expect(bytes.length, greaterThan(1000));
     });
 
-    test('PDF lists only name and paid hours, with a total', () {
+    test('PDF overview: name, total time, breaks and paid hours', () {
       final r = march();
       final rows = PdfExporter.rows(r, text);
-      final withHours = r.workers.where((w) => w.paid > Duration.zero);
+      final withHours = r.workers.where((w) => w.lines.isNotEmpty);
       expect(rows, hasLength(withHours.length + 1));
-      expect(rows.every((row) => row.length == 2), isTrue);
+      expect(rows.every((row) => row.length == 4), isTrue);
+      final first = withHours.first;
       expect(rows.first, [
-        withHours.first.worker.name,
-        text.hours(withHours.first.paid),
+        first.worker.name,
+        formatHhMm(first.total),
+        formatHhMm(first.breaks),
+        text.hours(first.paid),
       ]);
       expect(rows.last.first, text.l.reportTotal);
+      expect(rows.last.last, text.hours(r.paidTotal));
     });
 
     test('hours use a comma in Dutch and a dot in English', () async {
