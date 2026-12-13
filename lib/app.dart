@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import 'core/kiosk/kiosk_mode.dart';
 import 'core/providers.dart';
 import 'features/admin/presentation/admin_shell.dart';
 import 'features/clock/presentation/clock_screen.dart';
@@ -26,7 +27,10 @@ class TokoFrederikApp extends ConsumerWidget {
       builder: (context, child) {
         final app = Listener(
           behavior: HitTestBehavior.translucent,
-          onPointerDown: (_) => ref.read(activityTrackerProvider).touch(),
+          onPointerDown: (_) {
+            ref.read(activityTrackerProvider).touch();
+            KioskMode.onUserActivity();
+          },
           child: child,
         );
         if (appEnv != 'staging') return app;
