@@ -52,27 +52,33 @@ flutter gen-l10n              # lib/l10n/app_localizations*.dart
 > `android/gradle.properties` is required (already set).
 
 ## Release APK for the tablet
-1. Create a signing key once (keep it and the passwords safe; you need the same key for updates):
-   ```bash
-   keytool -genkey -v -keystore D:\Toko\toko-release.jks -keyalg RSA -keysize 2048 -validity 10000 -alias toko
-   ```
-2. Create `android/key.properties` (it is git-ignored):
-   ```properties
-   storePassword=<password>
-   keyPassword=<password>
-   keyAlias=toko
-   storeFile=D:/Toko/toko-release.jks
-   ```
-3. Build:
-   ```bash
-   flutter build apk --release
-   ```
-   Output: `build/app/outputs/flutter-apk/app-release.apk`. Install with
-   `flutter install --release` (tablet on USB) or copy the APK to the tablet and open it
-   (allow "install unknown apps" for the file manager).
+Releases are built by GitHub Actions (`.github/workflows/release.yml`): it runs the tests,
+builds a signed APK and attaches it to a GitHub Release. Every push to `main` also runs the
+tests (`ci.yml`).
 
-Without `key.properties` the release build is signed with the debug key (fine for testing,
-not for a long-term install).
+1. **Once:** create the signing key and store it as GitHub secrets:
+   ```powershell
+   .\tool\setup_signing.ps1
+   ```
+   It asks for a password, creates `%USERPROFILE%\toko-frederik-upload.jks`, sets the secrets
+   `ANDROID_KEYSTORE_BASE64`, `ANDROID_KEYSTORE_PASSWORD` and `ANDROID_KEY_ALIAS`, and writes
+   the git-ignored `android/key.properties` for local release builds.
+   **Back up the .jks file and the password**: every update must be signed with the same key,
+   otherwise the tablet refuses to install it over the old app.
+2. **Each release:** bump nothing by hand, just tag a version and push the tag:
+   ```powershell
+   git tag v1.0.0
+   git push origin v1.0.0
+   ```
+   The version name comes from the tag, the build number from the workflow run.
+3. **On the tablet:** open the Release on GitHub, download `toko-frederik-<version>.apk`, open
+   it (allow "install unknown apps" for the browser/file manager). Updates install over the
+   old version and keep all data.
+
+Local release build (uses `android/key.properties`, or the debug key if it is missing):
+```powershell
+flutter build apk --release
+```
 
 ## First use
 1. Open the app → tap **Beheer** (top right) → choose the owner PIN (twice).
